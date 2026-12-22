@@ -264,9 +264,9 @@ function homeView() {
   const paid = spent();
   return [[
     h('button', { class: 'where', onclick: () => go('search', { asking: 'to' }) }, icon('search'), 'Where to?'),
-    S.gpsError === 'off' && h('p', { class: 'note' }, `Location is off, so there’s no telling which stops are near you. Turn it on in iPhone Settings under ${Alarm.isNative() ? 'Azleem Maps' : 'Privacy, Location Services, Safari Websites'}, or start from an address.`),
-    rows.length ? h('div', {}, rows) : h('div', { class: 'pad', style: 'padding-top:10px;padding-bottom:14px' }, h('p', {}, 'Save home and the places you go most, and their times show up here before you ask.'), h('button', { class: 'link', style: 'margin-top:4px', onclick: () => go('settings') }, 'Add your places')),
     hint(),
+    S.gpsError === 'off' && h('p', { class: 'note' }, `Location is off, so there’s no telling which stops are near you. Turn it on in iPhone Settings under ${Alarm.isNative() ? 'Azleem Maps' : 'Privacy, Location Services, Safari Websites'}, or start from an address.`),
+    rows.length ? h('div', {}, rows) : h('div', { class: 'pad', style: 'padding-top:10px;padding-bottom:14px' }, h('p', {}, 'Save home and the places you go most, and their times show up here before you ask.'), h('div', { style: 'display:flex;gap:24px;margin-top:4px' }, h('button', { class: 'link', onclick: () => go('settings') }, 'Add your places'), h('button', { class: 'link', onclick: paste }, 'Paste my places'))),
     h('div', { class: 'foot' }, h('span', { class: 'small soft' }, paid ? `${money(paid)} on buses today. ` : 'Nothing spent on buses today. ', !hourEnd() && !capped() && h('button', { class: 'link', onclick: () => { tapIn(); toast(`Free buses until ${clock(hourEnd())}.`); go('home'); } }, 'I just tapped in')), h('button', { class: 'icon', 'aria-label': 'Settings', style: 'margin-right:-10px', onclick: () => go('settings') }, icon('set'))),
   ], null];
 }
@@ -275,7 +275,7 @@ function homeView() {
 function hint() {
   const ios = /iPhone|iPad/.test(navigator.userAgent), alone = navigator.standalone || matchMedia('(display-mode: standalone)').matches;
   if (!ios || alone || Alarm.isNative() || load('hinted', false)) return null;
-  return h('div', { class: 'note', style: 'display:flex;gap:12px;align-items:flex-start' }, h('span', { style: 'flex:1' }, 'To keep this on your iPhone, tap Share, then Add to Home Screen. Your places come with it.'), h('button', { class: 'icon', style: 'margin:-10px -12px -10px 0', 'aria-label': 'Dismiss', onclick: () => { save('hinted', true); draw(); } }, icon('close')));
+  return h('div', { class: 'note', style: 'display:flex;gap:12px;align-items:flex-start' }, h('span', { style: 'flex:1' }, 'Put this on your Home Screen first: tap Share, then Add to Home Screen. iPhone keeps that copy separate, so add your places there.'), h('button', { class: 'icon', style: 'margin:-10px -12px -10px 0', 'aria-label': 'Dismiss', onclick: () => { save('hinted', true); draw(); } }, icon('close')));
 }
 
 // -- search
@@ -620,7 +620,7 @@ function settingsView() {
   return [[
     h('div', { class: 'trip', style: 'padding-bottom:10px' }, h('div', { class: 't' }, h('h2', {}, 'Your places')), h('button', { class: 'icon', 'aria-label': 'Close', onclick: () => go('home') }, icon('close'))),
     ...mine.map((p) => h('div', { class: 'set' }, icon(p.kind === 'place' ? 'place' : p.kind), h('div', { class: 't' }, p.name, p.note && h('span', {}, p.note)), h('button', { class: 'icon', 'aria-label': `Remove ${p.name}`, onclick: () => { if (S.sure === p.id) { Places.remove(p.id); S.sure = null; } else S.sure = p.id; draw(); } }, S.sure === p.id ? h('b', {}, 'Sure?') : icon('trash')))),
-    h('div', { class: 'set', style: 'gap:22px;flex-wrap:wrap' }, !mine.some((p) => p.kind === 'home') && saver('home', 'Add home'), !mine.some((p) => p.kind === 'work') && saver('work', 'Add work'), saver('place', 'Add a place'), h('button', { class: 'link', onclick: paste }, 'Paste my places')),
+    h('div', { class: 'set', style: 'gap:22px;flex-wrap:wrap' }, !mine.some((p) => p.kind === 'home') && saver('home', 'Add home'), !mine.some((p) => p.kind === 'work') && saver('work', 'Add work'), saver('place', 'Add a place'), h('button', { class: 'link', onclick: paste }, 'Paste my places'), mine.length > 0 && h('button', { class: 'link', onclick: copy }, 'Copy my places')),
     S.pasting && h('div', { class: 'set' }, h('div', { class: 't' }, h('input', { type: 'text', placeholder: 'Paste the code here', 'aria-label': 'Places code', autocomplete: 'off', onchange: (e) => takeCode(e.target.value) }))),
     ...today().map((t) => h('div', { class: 'set' }, h('div', { class: 't' }, `Tapped in at ${clock(t.at)}`, h('span', {}, t.fare ? money(t.fare) : 'Free, inside the hour')), h('button', { class: 'link', onclick: () => { untap(t.at); draw(); } }, 'Undo'))),
     h('div', { class: 'set' }, h('div', { class: 't' }, lab, walk)),
@@ -635,8 +635,11 @@ function settingsView() {
 }
 async function paste() {
   let text = '';
-  try { text = await navigator.clipboard.readText(); } catch { S.pasting = true; draw(); return; }
+  try { text = await navigator.clipboard.readText(); } catch { S.pasting = true; go('settings'); return; }
   takeCode(text);
+}
+function copy() {
+  navigator.clipboard.writeText(Places.exportCode()).then(() => toast('Copied. On your other phone, open Settings here and tap Paste my places.'), () => toast('That couldn’t be copied. Try again.'));
 }
 function takeCode(text) {
   S.pasting = false;
@@ -717,28 +720,18 @@ addEventListener('resize', () => dock(S.at));
 
 // ---- start ------------------------------------------------------------------------------------------
 
-function setup() {
-  const m = location.hash.match(/places=([A-Za-z0-9_-]+)/);
-  if (!m) return;
-  // The Home Screen icon opens this same address every time, so a code is only
-  // read once. Otherwise places you removed would keep coming back.
-  if (load('imported', '') !== m[1]) {
-    try { const n = Places.importCode(m[1]); if (n) toast(`Added ${n} place${n > 1 ? 's' : ''}.`); } catch { /* not a code */ }
-    save('imported', m[1]);
-  }
-  // Kept in the address on purpose until the app is on the Home Screen, since
-  // iPhone gives the installed app its own empty storage.
-  if (navigator.standalone || matchMedia('(display-mode: standalone)').matches) history.replaceState(null, '', location.pathname);
-}
-
 const last = load('last', null) || Places.all().find((p) => p.kind === 'home') || { lat: 51.5073, lon: -0.1276, zoom: 11.5 };
-setup();
 dock('mid');
 if (S.ride && Date.now() - S.ride.start < 3 * HOUR) { S.to = S.ride.to; S.view = 'ride'; } else S.ride = null;
 draw();
 document.body.append(h('a', { class: 'credit', href: 'https://www.openstreetmap.org/copyright', target: '_blank', rel: 'noopener' }, '© OpenStreetMap'));
 Map.moved(() => { if (S.follow) { S.follow = false; over(); } });
-Map.start($('map'), last).then(() => { if (S.gps) Map.user(S.gps); if (S.ride) drawRide(); }).catch(() => toast('The map couldn’t load. Bus times still work.'));
+Map.start($('map'), last).then(() => {
+  if (S.gps) Map.user(S.gps);
+  if (S.ride) drawRide();
+  else if (S.view === 'route') drawJourney(true);
+  else Map.centre(S.gps || last, S.gps ? 14.6 : last.zoom || 14.2, padding(), 0);
+}).catch(() => toast('The map couldn’t load. Bus times still work.'));
 ask('boot', { base: new URL('../', import.meta.url).href }).then((r) => { S.built = r.built; if (set.key) worker.postMessage({ type: 'key', key: set.key }); look(); if (S.view === 'route') plan(); }).catch(() => toast('Bus routes couldn’t load. Check your signal and open the app again.'));
 locate();
 if (S.ride) { Alarm.arm(alarmInfo()); tick(true); }

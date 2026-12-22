@@ -26,9 +26,7 @@ const DRAW = {
   here: 'M20.500 3.500 3.500 10.800l7 2.700 2.700 7 7.300-17Z',
   bell: 'M5 17h14l-1.600-2.300V11a5.400 5.400 0 0 0-10.800 0v3.700L5 17ZM10 20h4',
   set: 'M4 7.500h9M18 7.500h2M4 16.500h2M11 16.500h9M15.500 10a2.500 2.500 0 1 0 0-5 2.500 2.500 0 0 0 0 5ZM8.500 19a2.500 2.500 0 1 0 0-5 2.500 2.500 0 0 0 0 5Z',
-  swap: 'M8 4v15M8 19l-3.500-3.500M8 19l3.500-3.500M16 20V5M16 5l-3.500 3.500M16 5l3.500 3.500',
   trash: 'M5 7h14M9.500 7V4.500h5V7M7 7l1 13h8l1-13',
-  up: 'M12 19V5M6 11l6-6 6 6',
 };
 export function icon(name, label) {
   const s = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
@@ -57,4 +55,3 @@ export const money = (p) => (p ? `£${(p / 100).toFixed(2)}` : 'Free');
 export const stopName = (s) => (s.letter ? `${s.name}, stop ${s.letter}` : s.name);
 // Stop names can be two places long. Rows only have room for the first.
 export const short = (name) => (name.length > 25 && name.includes(' / ') ? name.split(' / ')[0] : name);
-export const list = (a) => (a.length < 2 ? a.join('') : `${a.slice(0, -1).join(', ')} or ${a[a.length - 1]}`);

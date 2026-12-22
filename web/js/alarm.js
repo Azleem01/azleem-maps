@@ -5,7 +5,7 @@
 const native = () => window.webkit?.messageHandlers?.azleem;
 export const isNative = () => !!native();
 
-let player = null, awake = null, ringUrl = null, hushUrl = null, buzzing = false;
+let player = null, awake = null, ringUrl = null, hushUrl = null;
 
 // Two seconds of a two-note ring, written straight into a WAV file: loud,
 // mid-pitched and uneven enough to cut through a bus engine.
@@ -46,24 +46,20 @@ export function update(trip) {
   }
 }
 export function ring(info) {
-  buzzing = true;
   if (native()) { native().postMessage({ type: 'ring', ...info }); return; }
   if (!player) return;
   player.src = ringUrl; player.loop = true; player.volume = 1; player.play().catch(() => {});
   navigator.vibrate?.([500, 200, 500, 200, 500]);
 }
 export function hush() {
-  buzzing = false;
   if (native()) { native().postMessage({ type: 'hush' }); return; }
   if (player && hushUrl) { player.src = hushUrl; player.play().catch(() => {}); }
 }
 export function disarm() {
-  buzzing = false;
   if (native()) { native().postMessage({ type: 'stop' }); return; }
   if (player) { player.pause(); player.removeAttribute('src'); player.load(); }
   awake?.release?.().catch(() => {}); awake = null;
 }
-export const ringing = () => buzzing;
 
 async function holdScreen() {
   try { awake = await navigator.wakeLock?.request('screen'); } catch { awake = null; }

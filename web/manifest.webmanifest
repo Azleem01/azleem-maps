@@ -3,6 +3,7 @@
   "short_name": "Azleem Maps",
   "description": "Which London bus to get on, where to stand, and how to keep every trip to one fare.",
   "id": "azleem-maps",
+  "start_url": "./",
   "scope": "./",
   "display": "standalone",
   "orientation": "portrait",

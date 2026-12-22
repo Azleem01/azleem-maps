@@ -155,7 +155,9 @@ export function fit(points, pad, max = 16) {
   if (spare < 90) pad = { ...pad, bottom: Math.max(20, pad.bottom - (90 - spare)) };
   map.fitBounds([[w, s], [e, n]], { padding: pad, maxZoom: max, duration: 700 });
 }
-export function centre(p, zoom, pad) {
-  map?.easeTo({ center: [p.lon, p.lat], zoom: zoom ?? map.getZoom(), padding: pad, duration: 600 });
+// Shifted rather than padded: MapLibre keeps padding for good, and the next fit
+// would add its own on top and give up for lack of room.
+export function centre(p, zoom, pad, duration = 600) {
+  map?.easeTo({ center: [p.lon, p.lat], zoom: zoom ?? map.getZoom(), offset: [(pad.left - pad.right) / 2, (pad.top - pad.bottom) / 2], duration });
 }
 export const raw = () => map;

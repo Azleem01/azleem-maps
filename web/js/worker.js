@@ -127,7 +127,7 @@ async function plan(d, id) {
   }
 
   // Anything TfL has to say about these routes and stops.
-  const top = advice.groups[0].rows.slice(0, 4);
+  const top = advice.groups[0].rows.filter((b) => b.take).slice(0, 4);
   const lines = [...new Set(top.flatMap((b) => b.legs.filter((l) => l.kind === 'bus').map((l) => net.lines[l.line].id)))];
   const used = [...new Set(top.flatMap((b) => [b.s, ...b.legs.filter((l) => l.kind === 'bus').map((l) => net.pStop[l.off])]))].map((s) => net.ids[s]);
   if (!d.quiet) {

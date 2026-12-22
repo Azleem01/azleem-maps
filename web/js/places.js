@@ -17,7 +17,6 @@ export function add(p) {
   return x;
 }
 export function remove(id) { places = places.filter((p) => p.id !== id); save('places', places); }
-export function rename(id, name) { const p = get(id); if (p && name.trim()) { p.name = name.trim(); save('places', places); } }
 
 // Remember a trip so the list learns the week: Mondays at 9 means lectures.
 export function used(dest) {
