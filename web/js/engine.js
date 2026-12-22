@@ -218,7 +218,8 @@ function perHour(pat, line, day, hour) {
 
 // Buses per hour passing route position e at a given moment.
 export function often(net, env, e, ms) {
-  const { day, hour } = londonClock(ms);
+  const { day, hour, date } = londonClock(ms);
+  if (date === 1225) return 0;
   const p = net.pats[net.ePat[e]];
   return perHour(p, net.lines[p.line], day, hour - env.ride[e] / 3600);
 }
@@ -238,8 +239,8 @@ export function conditions(net, ms, factor = 1) {
       for (let k = 0; k < LOOKS.length; k++) freq[k][e] = perHour(p, line, day, hour + (LOOKS[k] - ride[e]) / 3600);
     }
   }
-  // Nothing runs from midnight on Christmas Eve.
-  if (date === 1224) LOOKS.forEach((secs, k) => { if (hour + secs / 3600 >= 24) freq[k].fill(0); });
+  // Nothing runs from midnight on Christmas Eve until Boxing Day.
+  LOOKS.forEach((secs, k) => { if (date === 1225 || (date === 1224 && hour + secs / 3600 >= 24)) freq[k].fill(0); });
   return { ms, pace, ride, freq };
 }
 const look = (gone) => (gone < 750 ? 0 : gone < 1800 ? 1 : gone < 3000 ? 2 : 3);

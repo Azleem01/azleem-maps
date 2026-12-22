@@ -116,3 +116,11 @@ test('bank holidays keep Sunday times', () => {
   assert.equal(E.londonClock(Date.parse('2026-12-28T10:00:00Z')).day, 0);
   assert.equal(E.londonClock(Date.parse('2027-07-01T10:30:00Z')).hour, 11.5);
 });
+
+test('nothing runs on Christmas Day', () => {
+  const go = (at) => new Planner(net, {}).first(req('brixton', 'bush', { at: Date.parse(at) }));
+  assert.equal(go('2026-12-24T23:50:00Z'), null);
+  assert.equal(go('2026-12-25T12:00:00Z'), null);
+  assert.ok(go('2026-12-24T17:00:00Z'));
+  assert.ok(go('2026-12-26T12:00:00Z'));
+});

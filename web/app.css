@@ -95,7 +95,7 @@ h2 { font-size: 20px; line-height: 1.2; font-weight: 700; }
 .grab { height: 22px; flex: none; display: block; width: 100%; position: relative; touch-action: none; }
 .grab::after { content: ""; position: absolute; left: 50%; top: 8px; width: 38px; height: 5px; margin-left: -19px; border-radius: 3px; background: var(--line); }
 #sheet.full .grab { margin-top: var(--safe-t); }
-#view { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; padding-bottom: calc(var(--act-h, 0px) + var(--hidden, 0px) + var(--safe-b) + 24px); }
+#view { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; padding-bottom: calc(var(--act-h, 0px) + var(--hidden, 0px) + var(--keys, 0px) + var(--safe-b) + 24px); }
 #sheet:not(.full) #view { overflow-y: hidden; }
 #act { z-index: 2; position: fixed; left: 0; right: 0; bottom: 0; transform: translateY(calc(-1 * var(--y, 60dvh))); transition: transform .3s cubic-bezier(.22,.8,.24,1); background: var(--paper); padding: 10px var(--side) calc(var(--safe-b) + 10px); border-top: 1px solid var(--line); }
 #sheet.drag #act { transition: none; }

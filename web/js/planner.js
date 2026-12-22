@@ -296,6 +296,7 @@ export class Planner {
     let hourEnd = first.free ? req.at + req.left * 1000 : due + HOUR * 1000;
     let spare = Infinity;
     for (let depth = 0; depth < 7; depth++) {
+      if (E.londonClock(t).date === 1225) return null; // no buses on Christmas Day
       const usual = { at: (j) => sol.env.ride[j] };
       const run = this.rideOf(e, t, vehicle, usual);
       const { secs, off } = this.ride(sol, e, t, left, run);

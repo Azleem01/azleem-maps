@@ -206,6 +206,7 @@ function whyNot(req) {
   const a = closest(req.from), b = closest(req.to);
   if (a.metres > 2000) return { reason: 'from', near: a };
   if (b.metres > 2000) return { reason: 'to', near: b };
+  if (E.londonClock(req.at).date === 1224) return { reason: 'christmas' };
   // Asleep, then. Look for the first departure that works.
   for (let t = req.at + 20 * 60_000; t < req.at + 9 * 3600_000; t += 20 * 60_000) {
     if (planner.options({ ...req, at: t, left: null }).length) return { reason: 'night', next: t };

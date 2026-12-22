@@ -284,7 +284,7 @@ let hunt = null, huntTimer = null;
 function searchView() {
   const box = h('div', {});
   const words = { to: 'Where to?', from: 'Starting from?', save: S.saveAs === 'home' ? 'Your home address' : 'Address to save' }[S.asking];
-  const input = h('input', { type: 'search', placeholder: words, 'aria-label': words, autocomplete: 'off', autocorrect: 'off', spellcheck: 'false', enterkeyhint: 'search', oninput: () => { clearTimeout(huntTimer); huntTimer = setTimeout(() => seek(input.value, box), 240); } });
+  const input = h('input', { type: 'search', placeholder: words, 'aria-label': words, autocomplete: 'off', autocorrect: 'off', spellcheck: 'false', enterkeyhint: 'search', onkeydown: (e) => { if (e.key === 'Enter') input.blur(); }, oninput: () => { clearTimeout(huntTimer); huntTimer = setTimeout(() => seek(input.value, box), 240); } });
   const back = () => (S.asking === 'save' ? go('settings') : S.asking === 'from' ? go('route') : go('home'));
   setTimeout(() => input.focus(), 50);
   blank(box);
@@ -426,7 +426,7 @@ function timing() {
 
 function nothing(p) {
   const say = (title, text, button) => [h('div', { class: 'answer' }, h('h1', {}, title), h('p', {}, text)), button && h('div', { class: 'pad', style: 'padding-bottom:16px' }, button)];
-  if (p.reason === 'christmas') return say('No buses on Christmas Day', 'Transport for London shuts down completely. Buses are back on Boxing Day with a reduced service.');
+  if (p.reason === 'christmas') return say('No buses on Christmas Day', 'They stop before midnight on Christmas Eve and come back on Boxing Day with a reduced service.');
   if (p.reason === 'to') return say('Past the last London bus', `The closest you can get is ${stopName(p.near.stop)}, ${(p.near.metres / 1000).toFixed(1)} km short.`, h('button', { class: 'big dark', onclick: () => choose({ name: p.near.stop.name, note: `Closest stop to ${S.to.name}`, lat: p.near.stop.lat, lon: p.near.stop.lon }) }, 'Go there instead'));
   if (p.reason === 'from') return say('No London buses here', `The nearest stop is ${stopName(p.near.stop)}, ${(p.near.metres / 1000).toFixed(1)} km away.`);
   if (p.reason === 'night') return say('Nothing runs right now', `The first trip that works leaves around ${clock(p.next)}.`, h('button', { class: 'big dark', onclick: () => { S.when = { mode: 'leave', at: p.next }; plan(); } }, `Show the ${clock(p.next)} trip`));
@@ -658,6 +658,7 @@ function takeCode(text) {
   S.pasting = false;
   try { const n = Places.importCode(text); toast(n ? `Added ${n} place${n > 1 ? 's' : ''}.` : 'There’s no places code there. Copy the whole code and try again.'); } catch { toast('That code didn’t work. Copy the whole code and try again.'); }
   draw();
+  look();
 }
 function testAlarm() {
   Alarm.arm({ line: '', title: 'Alarm test', stops: [], on: false, final: true, test: true });
@@ -730,6 +731,8 @@ sheet.addEventListener('touchend', drop);
 sheet.addEventListener('touchcancel', drop);
 sheet.querySelector('.grab').addEventListener('click', () => dock(S.at === 'full' ? 'mid' : 'full'));
 addEventListener('resize', () => dock(S.at));
+// Leave room to scroll results clear of the keyboard.
+visualViewport?.addEventListener('resize', () => $('view').style.setProperty('--keys', `${Math.max(0, Math.round(innerHeight - visualViewport.height))}px`));
 
 // ---- start ------------------------------------------------------------------------------------------
 
