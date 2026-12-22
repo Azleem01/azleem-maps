@@ -1,0 +1,76 @@
+LOG 21:10:33 page loaded
+LOG 21:10:33 size 402 874 safe top 0px webgl2 false
+LOG 21:10:33 page loaded
+LOG 21:10:34 size 402 874 safe top 62px webgl2 false
+LOG 21:10:34 net own 200 657B 155ms
+LOG 21:10:36 net tiles 200 19254B 2418ms
+LOG 21:10:37 net postcodes 200 1875B 3164ms
+LOG 21:10:38 net osrm 200 635B 4299ms
+LOG 21:10:38 net tfl 200 11343B 4319ms
+LOG 21:10:38 net photon 200 349B 4325ms
+LOG 21:10:50 HOME Where to? | Home | Brixton Road | Museums | South Kensington | Westfield | Shepherd’s Bush | King’s Cross | Station | Nothing spent on buses today. I just tapped in | 
+LOG 21:11:13 ROUTE Westfield | from here, leaving now | There by 22:18 | £1.85 | Walk 2 min to Brixton Station, stop T, then get on the 2. | Bus | Due | There by | 2 | 10 min | off at Grosvenor Gardens | 22:18 | These won’t help | 35 | 45 | 196 | 250 | 333 | 432 | P4 | 21:19 | Walk 2 min | to Brixton Station, stop T | 21:20 | 2 | Towards Marylebone. 17 stops, 20 min. | 21:40 | Off at Grosvenor Gardens | Rings 2 stops before, and here | 21:47 | 148 | Tap in by 22:20 and it’s free, 33 min to spare. | 22:11 | Off at Shepherd’s Bush Station | Rings 2 stops before, and here | Walk 7 min. | 22:18 | Westfield | Shepherd’s Bush | 
+LOG 21:11:29 RIDE 2 | Wrong bus? | Off at Grosvenor Gardens | 17 stops to go, about 21:33 | Next stop: Brixton Academy | Then | 148 | from the same stop | Free buses until 22:11, 60 min left to tap in | 
+LOG 21:11:29 STOPS [[51.46197,-0.11538],[51.4649,-0.11489],[51.46657,-0.11723],[51.46857,-0.11912],[51.47164,-0.12183],[51.47367,-0.12252],[51.47536,-0.12297],[51.47679,-0.1232],[51.47847,-0.12352],[51.48082,-0.12472],[51.48373,-0.12331],[51.48621,-0.12387],[51.4882,-0.12863],[51.48998,-0.13241],[51.49235,-0.13734],[51.49446,-0.14136],[51.49585,-0.14324],[51.49693,-0.14574]]
+LOG 21:11:29 worker ["activated",["app-63fea88783bf"]]
+LOG 21:11:34 state visible to go 17 rang 0 alarm false
+LOG 21:11:39 state visible to go 17 rang 0 alarm false
+LOG 21:11:44 state visible to go 17 rang 0 alarm false
+LOG 21:11:49 state visible to go 17 rang 0 alarm false
+LOG 21:11:54 state visible to go 17 rang 0 alarm false
+LOG 21:11:59 state visible to go 17 rang 0 alarm false
+LOG 21:12:04 state visible to go 17 rang 0 alarm false
+LOG 21:12:09 state visible to go 17 rang 0 alarm false
+LOG 21:12:14 state visible to go 17 rang 0 alarm false
+LOG 21:12:19 state visible to go 17 rang 0 alarm false
+LOG 21:12:24 state visible to go 17 rang 0 alarm false
+LOG 21:12:29 state visible to go 17 rang 0 alarm false
+LOG 21:12:34 state visible to go 17 rang 0 alarm false
+LOG 21:12:39 state visible to go 17 rang 0 alarm false
+LOG 21:12:44 state visible to go 17 rang 0 alarm false
+LOG 21:12:49 state visible to go 17 rang 0 alarm false
+LOG 21:12:54 state visible to go 17 rang 0 alarm false
+LOG 21:12:59 state hidden to go 17 rang 0 alarm false
+LOG 21:13:18 state hidden to go 17 rang 0 alarm false
+LOG 21:13:23 state hidden to go 17 rang 0 alarm false
+LOG 21:13:29 state hidden to go 17 rang 0 alarm false
+LOG 21:13:35 state hidden to go 17 rang 0 alarm false
+LOG 21:13:41 state hidden to go 16 rang 0 alarm false
+LOG 21:13:47 state hidden to go 15 rang 0 alarm false
+LOG 21:13:53 state hidden to go 15 rang 0 alarm false
+LOG 21:13:59 state hidden to go 14 rang 0 alarm false
+LOG 21:14:05 state hidden to go 14 rang 0 alarm false
+LOG 21:14:11 state hidden to go 14 rang 0 alarm false
+LOG 21:14:17 state hidden to go 13 rang 0 alarm false
+LOG 21:14:23 state hidden to go 13 rang 0 alarm false
+LOG 21:14:29 state hidden to go 12 rang 0 alarm false
+LOG 21:14:35 state hidden to go 12 rang 0 alarm false
+LOG 21:14:41 state hidden to go 11 rang 0 alarm false
+LOG 21:14:47 state hidden to go 10 rang 0 alarm false
+LOG 21:14:53 state hidden to go 10 rang 0 alarm false
+LOG 21:14:59 state hidden to go 9 rang 0 alarm false
+LOG 21:15:05 state hidden to go 9 rang 0 alarm false
+LOG 21:15:11 state hidden to go 8 rang 0 alarm false
+LOG 21:15:17 state hidden to go 8 rang 0 alarm false
+LOG 21:15:23 state hidden to go 8 rang 0 alarm false
+LOG 21:15:29 state hidden to go 7 rang 0 alarm false
+LOG 21:15:35 state hidden to go 7 rang 0 alarm false
+LOG 21:15:41 state hidden to go 6 rang 0 alarm false
+LOG 21:15:47 state hidden to go 6 rang 0 alarm false
+LOG 21:15:53 state hidden to go 5 rang 0 alarm false
+LOG 21:15:59 state hidden to go 5 rang 0 alarm false
+LOG 21:16:05 state hidden to go 5 rang 0 alarm false
+LOG 21:16:11 state hidden to go 4 rang 0 alarm false
+LOG 21:16:17 state hidden to go 4 rang 0 alarm false
+LOG 21:16:23 state hidden to go 4 rang 0 alarm false
+LOG 21:16:29 state hidden to go 4 rang 0 alarm false
+LOG 21:16:35 state hidden to go 3 rang 0 alarm false
+LOG 21:16:41 state hidden to go 3 rang 0 alarm false
+RING 1 stops to go 2 playing true app background volume 0.6
+LOG 21:16:47 state hidden to go 3 rang 1 alarm true
+LOG 21:16:53 state hidden to go 2 rang 1 alarm true
+RING 2 stops to go 1 playing true app background volume 0.6
+LOG 21:16:59 state hidden to go 1 rang 2 alarm true
+LOG 21:17:05 state hidden to go 1 rang 2 alarm true
+LOG 21:17:11 state visible to go 0 rang 2 alarm true
+LOG 21:17:16 state visible to go 0 rang 2 alarm true
