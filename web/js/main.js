@@ -363,7 +363,6 @@ function routeView() {
 
   if (p.stage === 'offline') out.push(h('p', { class: 'note' }, 'No live times are coming through, so these are from the timetable.'));
   if (p.stage === 'quiet') out.push(h('p', { class: 'note' }, 'Nothing useful is due in the next half hour. These are the usual gaps between buses.'));
-  for (const c of S.notices?.closed || []) out.push(h('p', { class: 'note' }, h('b', {}, c.name ? `${c.name} is closed. ` : 'A stop on this trip is closed. '), 'Use the next stop along.'));
 
   out.push(h('div', { class: 'cols' }, h('span', {}, 'Bus'), h('span', {}, live ? 'Due' : 'How often'), h('span', {}, 'There by')));
   for (const x of g.buses) out.push(busRow(x, x === b, live));
@@ -375,7 +374,8 @@ function routeView() {
       h('div', { class: 't' }, h('b', {}, stopName(x.stop)), h('span', {}, `${mins(x.walk)} min walk, there by ${clock(Math.min(...x.buses.map((y) => y.arrive)))}`)),
       h('div', { class: 'plates' }, [...new globalThis.Map(x.buses.filter((y) => y.take).map((y) => [y.line.id, y.line])).values()].slice(0, 3).map((l) => plate(l, 's')))))));
   }
-  for (const n of S.notices?.notices || []) out.push(h('p', { class: 'note' }, h('b', {}, `${n.name}: `), n.text.length > 240 ? n.text.slice(0, n.text.lastIndexOf(' ', 240)) + '…' : n.text));
+  for (const c of p.closed || []) out.push(h('p', { class: 'note' }, h('b', {}, `${stopName(c)} is closed`), `${c.until - Date.now() < 120 * 24 * HOUR ? ` until ${date(c.until)}` : ''}, so this trip avoids it.`));
+  for (const n of (S.notices?.notices || []).slice(0, 3)) out.push(h('p', { class: 'note' }, h('b', {}, `${n.name}: `), n.text.length > 240 ? n.text.slice(0, n.text.lastIndexOf(' ', 240)) + '…' : n.text));
   out.push(strip(b, g));
 
   if (S.when.mode === 'now') act.push(h('button', { class: 'big tap', onclick: () => board(b) }, `I’m on the ${b.line.name}`));
@@ -538,7 +538,7 @@ function rideView() {
       h('div', { class: 'plates', style: 'align-items:center;gap:12px' }, plate(r.line), h('button', { class: 'link small soft', onclick: () => { S.bus = !S.bus; draw(); } }, r.vehicle && r.tracked === false ? 'Not showing live. Wrong bus?' : 'Wrong bus?')),
       S.bus && h('div', { class: 'plates', style: 'margin-top:12px' }, r.options.map((o) => h('button', { onclick: () => swapBus(o.key) }, plate(o.line, o.line.id === r.line.id ? '' : 'off')))),
       h('h1', {}, `Off at ${r.stop.name}`),
-      h('p', { class: 'togo' }, togo > 0 ? `${togo} stop${togo === 1 ? '' : 's'} to go${r.eta ? `, about ${clock(r.eta)}` : ''}` : 'You should be there now'),
+      h('p', { class: 'togo' }, togo > 0 ? `${togo} stop${togo === 1 ? '' : 's'} to go${r.eta > Date.now() - 30_000 ? `, about ${clock(r.eta)}` : ''}` : 'You should be there now'),
       stopLine(total, done, rings(r.final)),
       h('div', { class: 'ends' }, h('span', {}, at ? `Next stop: ${at.name}` : ''), !rings(r.final) && h('span', {}, 'Alarm is off for changes'))),
     r.better && h('div', { class: 'note' }, h('p', {}, h('b', {}, `Get off at ${r.better.stop.name} instead. `), r.better.keepsFree ? 'Traffic is slow, and changing there keeps your next bus free.' : `It’s ${mins(r.better.saves)} min quicker from there now.`), h('button', { class: 'link', style: 'margin-top:6px', onclick: () => { r.off = r.better.off; r.stop = r.better.stop; r.rang = 0; r.after = []; r.better = null; r.toGo = null; ask('ahead', { e: r.e, off: r.off }).then(({ stops }) => { r.stops = stops; save('ride', r); Alarm.update(alarmInfo()); draw(); }); tick(true); } }, 'Change my stop')),

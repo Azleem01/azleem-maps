@@ -15,8 +15,19 @@ const say = (type, data, id) => postMessage({ type, id, ...data });
 async function boot(base) {
   const net = E.decode(await (await fetch(new URL('data/network.json', base))).json());
   planner = new Planner(net, null);
+  closures();
   fetch(new URL('data/shapes.json', base)).then((r) => r.json()).then((s) => { planner.shapes = s; say('shapes', {}); }).catch(() => {});
   return { built: net.built, stops: net.N, lines: net.lines.length };
+}
+
+// Closed stops, refreshed every 20 minutes. Never more than a moment's wait.
+let asked = 0, closing = null;
+function closures() {
+  if (Date.now() - asked > 20 * 60_000) {
+    asked = Date.now();
+    closing = T.closures().then((list) => planner.setClosures(list)).catch(() => { asked -= 19 * 60_000; });
+  }
+  return Promise.race([closing, new Promise((r) => setTimeout(r, 700))]);
 }
 
 onmessage = async ({ data }) => {
@@ -78,6 +89,7 @@ async function plan(d, id) {
   const direct = E.walkSecs(net, req.from.lat, req.from.lon, req.to.lat, req.to.lon);
   const onFoot = direct <= req.maxWalk ? direct : null;
   if (christmas(req.at)) return say('plan', { stage: 'none', at: req.at, onFoot, reason: 'christmas' }, id);
+  await closures();
   let found = P.first(req);
   if (stale()) return;
   if (!found) return say('plan', { stage: 'none', at: req.at, onFoot, ...whyNot(req) }, id);
@@ -126,15 +138,12 @@ async function plan(d, id) {
     if (saves > 20 * 60 && !stale()) say('extra', { faster: { fare: 2 * FARE.single, arrive: soonest - saves * 1000, saves } }, id);
   }
 
-  // Anything TfL has to say about these routes and stops.
+  // Anything TfL has to say about these routes.
   const top = advice.groups[0].rows.filter((b) => b.take).slice(0, 4);
   const lines = [...new Set(top.flatMap((b) => b.legs.filter((l) => l.kind === 'bus').map((l) => net.lines[l.line].id)))];
-  const used = [...new Set(top.flatMap((b) => [b.s, ...b.legs.filter((l) => l.kind === 'bus').map((l) => net.pStop[l.off])]))].map((s) => net.ids[s]);
   if (!d.quiet) {
-    const [notices, closed] = await Promise.all([T.lineNotices(lines).catch(() => []), T.closedStops(used).catch(() => [])]);
-    if (!stale() && (notices.length || closed.length)) {
-      say('notices', { notices, closed: closed.map((c) => ({ ...c, name: net.index.has(c.stop) ? net.name(net.index.get(c.stop)) : '' })) }, id);
-    }
+    const notices = await T.lineNotices(lines).catch(() => []);
+    if (!stale()) say('notices', { notices }, id);
   }
 }
 
@@ -147,7 +156,7 @@ const soon = (stops) => stops
 function pack(req, advice) {
   const P = planner;
   return {
-    at: Date.now(), leave: req.at, fare: advice.fare, faster: advice.faster,
+    at: Date.now(), leave: req.at, fare: advice.fare, faster: advice.faster, closed: P.closedNear(req, advice.groups),
     groups: advice.groups.map((g) => ({
       stop: P.stopInfo(g.s), walk: g.walk, best: g.best,
       buses: g.rows.map((r) => P.describe(r)),
@@ -156,12 +165,13 @@ function pack(req, advice) {
   };
 }
 
-// Latest time to set off and still be there by `by`.
+// Latest time to set off and still be there by `by`, with 4 minutes and a bit
+// more on longer trips held back for traffic.
 function leaveFor(req, by) {
   let at = by - 60 * 60_000;
   for (let i = 0; i < 4; i++) {
     const o = planner.options({ ...req, at })[0];
-    const need = (o ? o.total : 5400) * 1000 + 4 * 60_000;
+    const need = (o ? o.total : 5400) * 1060 + 4 * 60_000;
     const next = by - need;
     if (Math.abs(next - at) < 60_000) break;
     at = next;

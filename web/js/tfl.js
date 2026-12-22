@@ -67,12 +67,11 @@ export async function lineNotices(lines) {
   return out;
 }
 
-export async function closedStops(ids) {
-  if (!ids.length) return [];
-  const list = await get(`/StopPoint/${ids.map(encodeURIComponent).join(',')}/Disruption`, { keep: 6 });
-  return list
-    .filter((d) => /clos/i.test(d.type || '') || /(stop|closed).*(closed|not in use|suspended)/i.test(d.description || ''))
-    .map((d) => ({ stop: d.stationAtcoCode || d.atcoCode, text: tidy(d.description || '') }));
+// Every closed bus stop in London, in one request.
+export async function closures() {
+  const list = await get('/StopPoint/Mode/bus/Disruption?includeRouteBlockedStops=true', { keep: 6 });
+  return list.filter((d) => d.type === 'Closure' && d.atcoCode)
+    .map((d) => ({ stop: d.atcoCode, from: Date.parse(d.fromDate) || 0, to: Date.parse(d.toDate) || Infinity }));
 }
 
 const tidy = (s, name = '') =>

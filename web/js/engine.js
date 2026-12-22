@@ -20,10 +20,10 @@ const LINK_METRES = 650; // furthest walk considered between two buses
 export const slice = (left) => (left < 0 ? 0 : left >= HOUR ? FULL : 1 + ((left / STEP) | 0));
 
 // Bus run times through the day against TfL's single timetable profile, hour by
-// hour. Measured from TfL's own planner on nine routes: slowest at 4pm on a
-// weekday (22% over), fastest around 2am.
+// hour. Measured from TfL's own planner, then checked on 748 weekday rides: on
+// whole trips, nine in ten come within 13% of it.
 const PACE = {
-  week: [0.7, 0.68, 0.68, 0.68, 0.7, 0.79, 0.92, 1.07, 1.13, 1.11, 1.08, 1.08, 1.09, 1.1, 1.13, 1.2, 1.22, 1.2, 1.12, 1.01, 0.92, 0.87, 0.79, 0.72],
+  week: [0.72, 0.68, 0.68, 0.68, 0.7, 0.79, 0.92, 1.07, 1.13, 1.09, 1.07, 1.08, 1.09, 1.1, 1.13, 1.2, 1.24, 1.24, 1.2, 1.09, 0.97, 0.91, 0.85, 0.77],
   sat: [0.7, 0.68, 0.68, 0.68, 0.7, 0.74, 0.79, 0.83, 0.87, 0.95, 1.05, 1.12, 1.16, 1.17, 1.17, 1.17, 1.16, 1.16, 1.14, 1.03, 0.93, 0.87, 0.79, 0.72],
   sun: [0.7, 0.68, 0.68, 0.68, 0.7, 0.72, 0.75, 0.79, 0.83, 0.89, 0.97, 1.05, 1.1, 1.12, 1.12, 1.12, 1.1, 1.07, 1, 0.94, 0.89, 0.84, 0.77, 0.71],
 };
@@ -222,8 +222,9 @@ export function solve(net, env, egress, restart = null) {
   const A = new Float32Array(N * S).fill(Infinity); // just got off at s
   const W = new Float32Array(N * S).fill(Infinity); // about to wait at s
   const V = new Float32Array(M * S).fill(Infinity); // on board at route position e
+  const shut = env.shut || new Uint8Array(N); // closed stops: nobody gets on or off
 
-  for (let s = 0; s < N; s++) A[s * S] = restart ? Math.min(egress[s], restart[s]) : egress[s];
+  for (let s = 0; s < N; s++) if (!shut[s]) A[s * S] = restart ? Math.min(egress[s], restart[s]) : egress[s];
 
   const cand = new Int32Array(64), val = new Float64Array(64);
   for (let b = 1; b < S; b++) {
@@ -231,11 +232,13 @@ export function solve(net, env, egress, restart = null) {
     const fq = freq[look(HOUR - left)];
 
     if (b > 1) for (let s = 0; s < N; s++) {
+      if (shut[s]) continue;
       const r = wait(sOff[s], sOff[s + 1], b, left, fq);
       if (r < Infinity) W[s * S + b] = r + CHANGE;
     }
 
     for (let s = 0; s < N; s++) {
+      if (shut[s]) continue;
       let best = A[s * S];
       for (let k = K.off[s]; k < K.off[s + 1]; k++) {
         const w = K.secs[k], l2 = left - w;
