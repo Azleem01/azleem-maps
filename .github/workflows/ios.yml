@@ -21,5 +21,5 @@ jobs:
           id=$(xcrun simctl list devices available -j | python3 -c "import json,sys; d=json.load(sys.stdin)['devices']; print([x['udid'] for k in sorted(d) if 'iOS' in k for x in d[k] if x['name'].startswith('iPhone')][-1])")
           xcrun simctl boot "$id" && xcrun simctl bootstatus "$id"
           xcrun simctl install "$id" build/Build/Products/Debug-iphonesimulator/AzleemMaps.app
-          xcrun simctl launch --console "$id" com.azleem01.maps -selftest | tee result.txt
-          grep -q 'SELFTEST OK' result.txt
+          for n in 1 2 3; do xcrun simctl launch --console "$id" com.azleem01.maps -selftest | tee -a result.txt; grep -q 'SELFTEST' result.txt && break; done
+          grep -q 'SELFTEST OK' result.txt && ! grep -q 'SELFTEST FAILED' result.txt

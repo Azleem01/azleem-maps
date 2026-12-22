@@ -68,6 +68,8 @@ enum SelfTest {
         check(hop == [2], "Short hop: one alarm, at the stop")
 
         print(failures.isEmpty ? "SELFTEST OK" : "SELFTEST FAILED: \(failures.count)")
+        fflush(stdout)
+        sleep(3) // or the simulator can drop the last of the output
         exit(failures.isEmpty ? 0 : 1)
     }
 }
