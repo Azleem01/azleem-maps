@@ -7,6 +7,7 @@ import * as T from './tfl.js';
 export const FARE = { single: 185, cap: 555 };
 const { HOUR, SLICES, SAFE, START, slice } = E;
 const GRACE = 15; // seconds between reaching a stop and its bus
+const MOST = 5; // hours of taps to consider. From the third on, the daily cap makes them free.
 const now = () => Date.now();
 
 export class Planner {
@@ -64,12 +65,12 @@ export class Planner {
       sol = { env, layers: [E.solve(this.net, env, this.egress(to, maxWalk, to.streets))] };
       this.cache.set(key, sol);
     }
-    // Layer 2 allows one more fare, layer 3 two more (£5.55, the daily cap).
+    // Layer 2 allows one more fare, layer 3 two more, and so on.
     while (sol.layers.length < layer) {
       const egress = sol.layers[0].egress;
       const later = E.conditions(this.net, at + 50 * 60_000, this.traffic);
       later.shut = sol.env.shut;
-      const prev = sol.layers.length === 1 ? E.solve(this.net, later, egress) : sol.layers[1];
+      const prev = sol.layers.length === 1 ? E.solve(this.net, later, egress) : sol.layers[sol.layers.length - 1];
       const next = E.solve(this.net, sol.env, egress, E.restarts(this.net, prev));
       next.prev = prev;
       sol.layers.push(next);
@@ -86,7 +87,7 @@ export class Planner {
     const { from, to, at, maxWalk } = req;
     const near = E.stopsNear(net, from.lat, from.lon, reach(maxWalk));
     const list = [], late = [];
-    for (let layer = from_; layer <= 3; layer++) {
+    for (let layer = from_; layer <= MOST; layer++) {
       const sol = this.solution(to, at, maxWalk, layer);
       for (const [s] of near) {
         const walk = this.walkTo(from, s);
@@ -100,7 +101,7 @@ export class Planner {
           const v = E.onBoard(net, sol, e, paid.left).secs;
           if (paid.free && layer === 1) late.push({ e, s, walk, wait });
           if (v === Infinity) continue;
-          list.push({ e, s, walk, wait, layer, fare: paid.fare + (req.capped ? 0 : (layer - 1) * FARE.single), total: walk + wait + v });
+          list.push({ e, s, walk, wait, layer, fare: req.capped ? 0 : Math.min(FARE.cap, paid.fare + (layer - 1) * FARE.single), total: walk + wait + v });
         }
       }
       if (list.length) break;
@@ -119,7 +120,7 @@ export class Planner {
   // The cheapest plan that holds together when walked through stop by stop: one
   // fare if possible, then two, then the daily cap.
   first(req) {
-    for (let layer = 1; layer <= 3; layer++) {
+    for (let layer = 1; layer <= MOST; layer++) {
       const options = this.options(req, layer);
       if (!options.length) return null;
       layer = options[0].layer;
@@ -304,14 +305,14 @@ export class Planner {
       if (next.secs === Infinity) return null;
       if (next.door) {
         legs.push({ kind: 'walk', from: s, to: null, start: t, end: t + next.walk * 1000 });
-        return { legs, arrive: t + next.walk * 1000, fare, spare, hourEnd };
+        return { legs, arrive: t + next.walk * 1000, fare, spare, hourEnd, sure: this.settle(legs, req, first) };
       }
       let at = next.stop;
       if (next.pay) {
         // A second fare: walk to the stop where a new hour serves best.
         const again = this.again(sol, s);
         if (!again) return null;
-        if (!req.capped) fare += FARE.single;
+        if (!req.capped) fare = Math.min(FARE.cap, fare + FARE.single);
         at = again.stop; sol = sol.prev; left = HOUR - SAFE; hourEnd = null;
         if (again.walk) legs.push({ kind: 'walk', from: s, to: at, start: t, end: t + again.walk * 1000 });
         t += again.walk * 1000;
@@ -328,6 +329,31 @@ export class Planner {
       e = pick.e; t = pick.due; vehicle = pick.vehicle; live = pick.live; any = pick.any;
     }
     return null;
+  }
+
+  // What TfL will charge, tap by tap. A new hour only starts with the first tap
+  // after the last one ran out, however carefully the plan was budgeted.
+  settle(legs, req, first) {
+    let end = first.free ? req.at + req.left * 1000 : 0, paid = 0;
+    for (const l of legs) {
+      if (l.kind !== 'bus') continue;
+      const capped = req.capped || paid * FARE.single >= FARE.cap;
+      l.pays = !capped && l.start >= end;
+      if (l.pays) { paid++; end = l.start + HOUR * 1000; }
+      l.hourEnd = capped ? Infinity : end;
+    }
+    return paid * FARE.single;
+  }
+
+  // The usual wait for any of these buses at a given moment, which late in the
+  // evening can mean the first night bus.
+  waitFor(sol, set, t) {
+    for (let later = 0; later < 3 * HOUR; later += 600) {
+      let sum = 0, top = 0;
+      for (const c of set) { const f = E.often(this.net, sol.env, c.e, t + later * 1000) / 3600; sum += f; top = Math.max(top, f); }
+      if (sum > 0) return later + 1 / (sum + top);
+    }
+    return Infinity;
   }
 
   again(sol, s) {
@@ -348,9 +374,11 @@ export class Planner {
     const expect = E.worthTaking(net, sol, s, left);
     if (!expect.set.length) return null;
     const any = [...new Set(expect.set.map((c) => net.pats[net.ePat[c.e]].line))];
-    const usual = { e: expect.set[0].e, due: t + (expect.wait + 20) * 1000, vehicle: null, live: false, any };
     const board = this.boards.get(s);
-    if (!board?.list || now() - board.at > 90_000) return usual;
+    if (!board?.list || now() - board.at > 90_000) {
+      const wait = this.waitFor(sol, expect.set, t) + 20;
+      return wait > left ? null : { e: expect.set[0].e, due: t + wait * 1000, vehicle: null, live: false, any };
+    }
     let best = null, value = Infinity;
     const shown = new Set();
     for (const b of board.list) {
@@ -597,14 +625,14 @@ export class Planner {
       return {
         kind: 'bus', line: this.lineInfo(l.line), any: (l.any || []).map((x) => this.lineInfo(x)),
         from: this.stopInfo(net.pStop[l.e]), to: this.stopInfo(net.pStop[l.off]), e: l.e, off: l.off,
-        start: l.start, end: l.end, stops: l.stops, live: l.live, vehicle: l.vehicle, hourEnd: l.hourEnd,
+        start: l.start, end: l.end, stops: l.stops, live: l.live, vehicle: l.vehicle, hourEnd: l.hourEnd, pays: l.pays,
         towards: net.pats[net.ePat[l.e]].to,
       };
     });
     const line = net.lines[net.pats[net.ePat[row.e]].line];
     return {
       key: row.key, line: { id: line.id, name: line.name, night: line.night }, vehicle: row.vehicle, dest: row.dest,
-      stop: this.stopInfo(row.s), walk: row.walk, due: row.due, every: row.every, arrive: row.arrive, fare: row.fare,
+      stop: this.stopInfo(row.s), walk: row.walk, due: row.due, every: row.every, arrive: row.arrive, fare: row.fare, sure: row.sure,
       free: !!row.free, spare: Number.isFinite(row.spare) ? row.spare : null, hourEnd: row.hourEnd,
       take: row.take, rides: row.rides, instead: row.instead ? { ...row.instead, name: net.lines.find((x) => x.id === row.instead.line)?.name } : null, legs,
     };
