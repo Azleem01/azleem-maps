@@ -165,12 +165,36 @@ function links(net) {
 
 // ---- time of day -----------------------------------------------------------
 
-// London wall clock for a timestamp: day of week and fractional hour.
-const LONDON = new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/London', weekday: 'short', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' });
-const DAY = { Sun: 0, Mon: 1, Tue: 2, Wed: 3, Thu: 4, Fri: 5, Sat: 6 };
+// London wall clock for a timestamp. `day` is the timetable to use, so a bank
+// holiday counts as a Sunday; `date` is month and day, like 1225.
+const LONDON = new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/London', year: 'numeric', month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' });
+const clocks = new Map();
 export function londonClock(ms) {
-  const p = Object.fromEntries(LONDON.formatToParts(new Date(ms)).map((x) => [x.type, x.value]));
-  return { day: DAY[p.weekday], hour: +p.hour + +p.minute / 60 };
+  const key = Math.floor(ms / 60_000);
+  let c = clocks.get(key);
+  if (!c) {
+    const p = Object.fromEntries(LONDON.formatToParts(new Date(ms)).map((x) => [x.type, +x.value]));
+    const holiday = bankHoliday(p.year, p.month, p.day);
+    c = { day: holiday ? 0 : new Date(Date.UTC(p.year, p.month - 1, p.day)).getUTCDay(), hour: p.hour + p.minute / 60, date: p.month * 100 + p.day, holiday };
+    if (clocks.size > 400) clocks.clear();
+    clocks.set(key, c);
+  }
+  return c;
+}
+
+export function bankHoliday(y, m, d) {
+  const on = (mm, dd) => new Date(Date.UTC(y, mm - 1, dd)).getUTCDay();
+  const today = on(m, d), date = m * 100 + d;
+  if (date === 101 || date === 1226) return true;
+  if (m === 1 && today === 1 && d <= 3) return true; // New Year's Day fell on the weekend
+  if (m === 5 && today === 1 && (d <= 7 || d >= 25)) return true;
+  if (m === 8 && today === 1 && d >= 25) return true;
+  if (m === 12 && (d === 27 || d === 28)) { const xmas = on(12, 25); return xmas === 6 ? true : xmas === 5 ? d === 28 : xmas === 0 ? d === 27 : false; }
+  // Easter, by the usual rule. Good Friday is two days before, Monday the day after.
+  const a = y % 19, b = (y / 100) | 0, c = y % 100, e = (19 * a + b - ((b / 4) | 0) - (((b - (((b + 8) / 25) | 0) + 1) / 3) | 0) + 15) % 30;
+  const l = (32 + 2 * (b % 4) + 2 * ((c / 4) | 0) - e - (c % 4)) % 7, n = e + l - 7 * (((a + 11 * e + 22 * l) / 451) | 0) + 114;
+  const easter = Date.UTC(y, ((n / 31) | 0) - 1, (n % 31) + 1), gap = (Date.UTC(y, m - 1, d) - easter) / 86_400_000;
+  return gap === -2 || gap === 1;
 }
 
 export function paceAt(ms) {
@@ -203,7 +227,7 @@ export function often(net, env, e, ms) {
 const LOOKS = [300, 1200, 2400, 3600];
 export function conditions(net, ms, factor = 1) {
   const pace = paceAt(ms + 1500_000) * factor;
-  const { day, hour } = londonClock(ms);
+  const { day, hour, date } = londonClock(ms);
   const ride = new Float32Array(net.M);
   const freq = LOOKS.map(() => new Float32Array(net.M));
   for (const p of net.pats) {
@@ -214,6 +238,8 @@ export function conditions(net, ms, factor = 1) {
       for (let k = 0; k < LOOKS.length; k++) freq[k][e] = perHour(p, line, day, hour + (LOOKS[k] - ride[e]) / 3600);
     }
   }
+  // Nothing runs from midnight on Christmas Eve.
+  if (date === 1224) LOOKS.forEach((secs, k) => { if (hour + secs / 3600 >= 24) freq[k].fill(0); });
   return { ms, pace, ride, freq };
 }
 const look = (gone) => (gone < 750 ? 0 : gone < 1800 ? 1 : gone < 3000 ? 2 : 3);

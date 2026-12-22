@@ -4,7 +4,7 @@ import { load, save } from './store.js';
 import * as Places from './places.js';
 import * as Map from './map.js';
 import * as Alarm from './alarm.js';
-import { metres } from './engine.js';
+import { metres, londonClock } from './engine.js';
 
 const $ = (id) => document.getElementById(id);
 const HOUR = 3600_000;
@@ -361,6 +361,8 @@ function routeView() {
     b.fare > FARE.single && h('p', { class: 'small soft' }, manyFares(b)),
     p.faster && h('p', { class: 'small soft' }, b.fare ? `${money(p.faster.fare)} would get you there at ${clock(p.faster.arrive)}, ${span(p.faster.saves)} sooner.` : `Paying ${money(p.faster.fare)} for a new hour would get you there at ${clock(p.faster.arrive)}.`)));
 
+  const odd = holidays(p.leave || p.at);
+  if (odd) out.push(h('p', { class: 'note' }, odd));
   if (p.stage === 'offline') out.push(h('p', { class: 'note' }, 'No live times are coming through, so these are from the timetable.'));
   if (p.stage === 'quiet') out.push(h('p', { class: 'note' }, 'Nothing useful is due in the next half hour. These are the usual gaps between buses.'));
 
@@ -380,6 +382,14 @@ function routeView() {
 
   if (S.when.mode === 'now') act.push(h('button', { class: 'big tap', onclick: () => board(b) }, `I’m on the ${b.line.name}`));
   return [out, act];
+}
+
+// Days when the timetable can't be taken at its word.
+function holidays(t) {
+  const { date: d, hour, holiday } = londonClock(t);
+  if (d === 1224 && hour >= 17) return 'Buses wind down from 18:00 on Christmas Eve and stop before midnight. Trust the live times over these.';
+  if (d === 1226) return 'Boxing Day has a reduced service, much like a Sunday. Expect longer gaps between buses.';
+  return holiday ? 'It’s a bank holiday, so buses keep Sunday times.' : null;
 }
 
 // Why a trip costs more than one fare, or might.

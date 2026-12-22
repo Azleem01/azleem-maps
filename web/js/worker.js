@@ -194,7 +194,7 @@ async function walkTimes(p) {
 }
 
 // TfL runs nothing at all on 25 December.
-const christmas = (ms) => new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/London', day: 'numeric', month: 'numeric' }).format(new Date(ms)) === '25/12';
+const christmas = (ms) => E.londonClock(ms).date === 1225;
 
 function whyNot(req) {
   const { net } = planner;
