@@ -4,7 +4,7 @@ import { load, save } from './store.js';
 import * as Places from './places.js';
 import * as Map from './map.js';
 import * as Alarm from './alarm.js';
-import { metres } from './engine.js';
+import { metres, londonClock } from './engine.js';
 
 const $ = (id) => document.getElementById(id);
 const HOUR = 3600_000;
@@ -284,7 +284,7 @@ let hunt = null, huntTimer = null;
 function searchView() {
   const box = h('div', {});
   const words = { to: 'Where to?', from: 'Starting from?', save: S.saveAs === 'home' ? 'Your home address' : 'Address to save' }[S.asking];
-  const input = h('input', { type: 'search', placeholder: words, 'aria-label': words, autocomplete: 'off', autocorrect: 'off', spellcheck: 'false', enterkeyhint: 'search', oninput: () => { clearTimeout(huntTimer); huntTimer = setTimeout(() => seek(input.value, box), 240); } });
+  const input = h('input', { type: 'search', placeholder: words, 'aria-label': words, autocomplete: 'off', autocorrect: 'off', spellcheck: 'false', enterkeyhint: 'search', onkeydown: (e) => { if (e.key === 'Enter') input.blur(); }, oninput: () => { clearTimeout(huntTimer); huntTimer = setTimeout(() => seek(input.value, box), 240); } });
   const back = () => (S.asking === 'save' ? go('settings') : S.asking === 'from' ? go('route') : go('home'));
   setTimeout(() => input.focus(), 50);
   blank(box);
@@ -361,6 +361,8 @@ function routeView() {
     b.fare > FARE.single && h('p', { class: 'small soft' }, manyFares(b)),
     p.faster && h('p', { class: 'small soft' }, b.fare ? `${money(p.faster.fare)} would get you there at ${clock(p.faster.arrive)}, ${span(p.faster.saves)} sooner.` : `Paying ${money(p.faster.fare)} for a new hour would get you there at ${clock(p.faster.arrive)}.`)));
 
+  const odd = holidays(p.leave || p.at);
+  if (odd) out.push(h('p', { class: 'note' }, odd));
   if (p.stage === 'offline') out.push(h('p', { class: 'note' }, 'No live times are coming through, so these are from the timetable.'));
   if (p.stage === 'quiet') out.push(h('p', { class: 'note' }, 'Nothing useful is due in the next half hour. These are the usual gaps between buses.'));
 
@@ -380,6 +382,14 @@ function routeView() {
 
   if (S.when.mode === 'now') act.push(h('button', { class: 'big tap', onclick: () => board(b) }, `I’m on the ${b.line.name}`));
   return [out, act];
+}
+
+// Days when the timetable can't be taken at its word.
+function holidays(t) {
+  const { date: d, hour, holiday } = londonClock(t);
+  if (d === 1224 && hour >= 17) return 'Buses wind down from 18:00 on Christmas Eve and stop before midnight. Trust the live times over these.';
+  if (d === 1226) return 'Boxing Day has a reduced service, much like a Sunday. Expect longer gaps between buses.';
+  return holiday ? 'It’s a bank holiday, so buses keep Sunday times.' : null;
 }
 
 // Why a trip costs more than one fare, or might.
@@ -416,7 +426,7 @@ function timing() {
 
 function nothing(p) {
   const say = (title, text, button) => [h('div', { class: 'answer' }, h('h1', {}, title), h('p', {}, text)), button && h('div', { class: 'pad', style: 'padding-bottom:16px' }, button)];
-  if (p.reason === 'christmas') return say('No buses on Christmas Day', 'Transport for London shuts down completely. Buses are back on Boxing Day with a reduced service.');
+  if (p.reason === 'christmas') return say('No buses on Christmas Day', 'They stop before midnight on Christmas Eve and come back on Boxing Day with a reduced service.');
   if (p.reason === 'to') return say('Past the last London bus', `The closest you can get is ${stopName(p.near.stop)}, ${(p.near.metres / 1000).toFixed(1)} km short.`, h('button', { class: 'big dark', onclick: () => choose({ name: p.near.stop.name, note: `Closest stop to ${S.to.name}`, lat: p.near.stop.lat, lon: p.near.stop.lon }) }, 'Go there instead'));
   if (p.reason === 'from') return say('No London buses here', `The nearest stop is ${stopName(p.near.stop)}, ${(p.near.metres / 1000).toFixed(1)} km away.`);
   if (p.reason === 'night') return say('Nothing runs right now', `The first trip that works leaves around ${clock(p.next)}.`, h('button', { class: 'big dark', onclick: () => { S.when = { mode: 'leave', at: p.next }; plan(); } }, `Show the ${clock(p.next)} trip`));
@@ -648,6 +658,7 @@ function takeCode(text) {
   S.pasting = false;
   try { const n = Places.importCode(text); toast(n ? `Added ${n} place${n > 1 ? 's' : ''}.` : 'There’s no places code there. Copy the whole code and try again.'); } catch { toast('That code didn’t work. Copy the whole code and try again.'); }
   draw();
+  look();
 }
 function testAlarm() {
   Alarm.arm({ line: '', title: 'Alarm test', stops: [], on: false, final: true, test: true });
@@ -720,6 +731,8 @@ sheet.addEventListener('touchend', drop);
 sheet.addEventListener('touchcancel', drop);
 sheet.querySelector('.grab').addEventListener('click', () => dock(S.at === 'full' ? 'mid' : 'full'));
 addEventListener('resize', () => dock(S.at));
+// Leave room to scroll results clear of the keyboard.
+visualViewport?.addEventListener('resize', () => $('view').style.setProperty('--keys', `${Math.max(0, Math.round(innerHeight - visualViewport.height))}px`));
 
 // ---- start ------------------------------------------------------------------------------------------
 

@@ -1,16 +1,16 @@
-name: Ride the iPhone app
-on: { push: { branches: [check], paths: ['ios/**', ios.sh, flow.js, patch.py, .github/workflows/ios.yml] } }
+name: Ride with no GPS
+on: { push: { branches: [check], paths: [ios2.sh] } }
 permissions: { contents: write }
-concurrency: { group: ride, cancel-in-progress: true }
+concurrency: { group: nogps, cancel-in-progress: true }
 jobs:
   ride:
-    strategy: { fail-fast: false, matrix: { on: [macos-15-intel, macos-15] } }
+    strategy: { fail-fast: false, matrix: { on: [macos-15-intel] } }
     runs-on: ${{ matrix.on }}
     timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
-      - run: python3 patch.py && bash ios.sh
+      - run: python3 patch.py && bash ios2.sh
       - if: always()
         run: |
           git config user.name check && git config user.email actions@users.noreply.github.com
-          git checkout -q --orphan check-shots-${{ matrix.on }} && git rm -rqf --cached . && git add -f shots && git commit -qm shots && git push -qf origin check-shots-${{ matrix.on }}
+          git checkout -q --orphan check-nogps-${{ matrix.on }} && git rm -rqf --cached . && git add -f shots && git commit -qm shots && git push -qf origin check-nogps-${{ matrix.on }}

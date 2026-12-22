@@ -57,8 +57,8 @@ export class Planner {
     const slot = Math.round(at / 600_000);
     const key = `${to.lat.toFixed(4)},${to.lon.toFixed(4)},${slot},${maxWalk},${this.traffic.toFixed(2)},${to.streets ? 1 : 0}`;
     let sol = this.cache.get(key);
-    if (!sol) {
-      if (this.cache.size > 7) this.cache.delete(this.cache.keys().next().value);
+    if (sol) { this.cache.delete(key); this.cache.set(key, sol); } // most recent last
+    else {
       const env = E.conditions(this.net, at, this.traffic);
       env.shut = new Uint8Array(this.net.N);
       for (const c of this.closedAt(at)) env.shut[c.s] = 1;
@@ -75,6 +75,10 @@ export class Planner {
       next.prev = prev;
       sol.layers.push(next);
     }
+    // Each layer takes about 13 MB. Forget the oldest before the phone minds.
+    let held = 0;
+    for (const x of this.cache.values()) held += x.layers.length;
+    for (const [k, x] of this.cache) { if (held <= 10 || k === key) break; this.cache.delete(k); held -= x.layers.length; }
     return sol.layers[layer - 1];
   }
 
@@ -292,6 +296,7 @@ export class Planner {
     let hourEnd = first.free ? req.at + req.left * 1000 : due + HOUR * 1000;
     let spare = Infinity;
     for (let depth = 0; depth < 7; depth++) {
+      if (E.londonClock(t).date === 1225) return null; // no buses on Christmas Day
       const usual = { at: (j) => sol.env.ride[j] };
       const run = this.rideOf(e, t, vehicle, usual);
       const { secs, off } = this.ride(sol, e, t, left, run);

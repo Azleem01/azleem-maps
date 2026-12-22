@@ -105,3 +105,22 @@ test('the fare shown is never less than TfL would charge', () => {
     }
   }
 });
+
+test('bank holidays keep Sunday times', () => {
+  const days = { 2026: ['1-1', '4-3', '4-6', '5-4', '5-25', '8-31', '12-26', '12-28'], 2027: ['1-1', '3-26', '3-29', '5-3', '5-31', '8-30', '12-26', '12-27', '12-28'], 2028: ['1-1', '1-3', '4-14', '4-17', '5-1', '5-29', '8-28', '12-26'] };
+  for (const [y, list] of Object.entries(days)) {
+    const found = [];
+    for (let t = Date.UTC(y, 0, 1); t < Date.UTC(+y + 1, 0, 1); t += 86_400_000) { const d = new Date(t); if (E.bankHoliday(+y, d.getUTCMonth() + 1, d.getUTCDate())) found.push(`${d.getUTCMonth() + 1}-${d.getUTCDate()}`); }
+    assert.deepEqual(found, list, y);
+  }
+  assert.equal(E.londonClock(Date.parse('2026-12-28T10:00:00Z')).day, 0);
+  assert.equal(E.londonClock(Date.parse('2027-07-01T10:30:00Z')).hour, 11.5);
+});
+
+test('nothing runs on Christmas Day', () => {
+  const go = (at) => new Planner(net, {}).first(req('brixton', 'bush', { at: Date.parse(at) }));
+  assert.equal(go('2026-12-24T23:50:00Z'), null);
+  assert.equal(go('2026-12-25T12:00:00Z'), null);
+  assert.ok(go('2026-12-24T17:00:00Z'));
+  assert.ok(go('2026-12-26T12:00:00Z'));
+});
