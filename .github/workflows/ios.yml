@@ -3,20 +3,14 @@ on: { push: { branches: [check], paths: ['ios/**', ios.sh, flow.js, patch.py, .g
 permissions: { contents: write }
 concurrency: { group: ride, cancel-in-progress: true }
 jobs:
-  build:
-    runs-on: macos-15-intel # the Apple silicon ones queue for longer than GitHub will wait
+  ride:
+    strategy: { fail-fast: false, matrix: { on: [macos-15-intel, macos-15] } }
+    runs-on: ${{ matrix.on }}
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
       - run: python3 patch.py && bash ios.sh
       - if: always()
         run: |
-          xcodebuild -version
-          xcodebuild -project ios/AzleemMaps.xcodeproj -scheme AzleemMaps -configuration Debug \
-            -destination 'generic/platform=iOS Simulator' -derivedDataPath build CODE_SIGNING_ALLOWED=NO build | tail -40
-      - name: Check the alarm
-        run: |
-          id=$(xcrun simctl list devices available -j | python3 -c "import json,sys; d=json.load(sys.stdin)['devices']; print([x['udid'] for k in sorted(d) if 'iOS' in k for x in d[k] if x['name'].startswith('iPhone')][-1])")
-          xcrun simctl boot "$id" && xcrun simctl bootstatus "$id"
-          xcrun simctl install "$id" build/Build/Products/Debug-iphonesimulator/AzleemMaps.app
-          for n in 1 2 3; do xcrun simctl launch --console "$id" com.azleem01.maps -selftest | tee -a result.txt; grep -q 'SELFTEST' result.txt && break; done
-          grep -q 'SELFTEST OK' result.txt && ! grep -q 'SELFTEST FAILED' result.txt
+          git config user.name check && git config user.email actions@users.noreply.github.com
+          git checkout -q --orphan check-shots-${{ matrix.on }} && git rm -rqf --cached . && git add -f shots && git commit -qm shots && git push -qf origin check-shots-${{ matrix.on }}

@@ -7,14 +7,13 @@ echo '## built'; grep -E 'warning:' build.log | sort -u | head -20
 id=$(xcrun simctl list devices available -j | python3 -c "import json,sys; d=json.load(sys.stdin)['devices']; L=[(k,x['name'],x['udid']) for k in sorted(d) if 'iOS' in k for x in d[k] if x['name'].startswith('iPhone')]; w=[x for x in L if x[1]=='iPhone 15 Pro'] or [x for x in L if x[1].endswith('Pro')] or L; print(w[-1][2]); print('using',w[-1],file=sys.stderr)")
 xcrun simctl boot "$id"; xcrun simctl bootstatus "$id" | tail -1
 xcrun simctl install "$id" build/Build/Products/Debug-iphonesimulator/AzleemMaps.app || exit 1
-xcrun simctl launch --console "$id" $B -selftest | tee selftest.txt
+for n in 1 2 3; do xcrun simctl launch --console "$id" $B -selftest | tee -a selftest.txt; grep -q SELFTEST selftest.txt && break; done
 grep -q 'SELFTEST OK' selftest.txt || { echo '## SELFTEST FAILED'; exit 1; }
 xcrun simctl privacy "$id" grant location $B
 for u in https://api.tfl.gov.uk/StopPoint/490009531W/Arrivals https://tiles.openfreemap.org/planet https://routing.openstreetmap.de/; do curl -s -m 20 -o /dev/null -w "host curl %{http_code} %{time_total}s http/%{http_version} $u\n" "$u"; done
 xcrun simctl boot "$id" 2>/dev/null; xcrun simctl bootstatus "$id" | tail -1
 xcrun simctl status_bar "$id" override --time 9:41 --batteryState charged --batteryLevel 100 --wifiBars 3
 xcrun simctl location "$id" set 51.4626,-0.1145
-xcrun simctl openurl "$id" https://azleem01.github.io/azleem-maps/; sleep 45; shot0() { xcrun simctl io "$id" screenshot "shots/$1.png" > /dev/null 2>&1; }; shot0 safari
 (while sleep 5; do ps -axo pid,rss,time,comm | grep -E 'WebContent|WebKit.GPU|AzleemMaps' | grep -v grep | awk -v t="$(date -u +%T)" '{n=split($4,a,"/"); print t,$1,int($2/1024)"MB",$3,a[n]}'; done > shots/memory.txt) & mem=$!
 (SIMCTL_CHILD_AZLEEM_JS="$(cat flow.js)" xcrun simctl launch --console "$id" $B > app.log 2>&1) &
 seen() { for i in $(seq 1 "$2"); do grep -aqE "LOG [0-9:]+ ($1)" app.log && return 0; sleep 1; done; return 1; }

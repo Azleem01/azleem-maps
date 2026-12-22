@@ -12,6 +12,10 @@ s=s.replace('withError error: Error) {\n            let page','withError error: 
 open(p,'w').write(s)
 s=s.replace('func webViewWebContentProcessDidTerminate(_ webView: WKWebView) { webView.reload() }','func webViewWebContentProcessDidTerminate(_ webView: WKWebView) { print("LOG", Date().description.dropFirst(11).prefix(8), "WEB PROCESS DIED"); webView.reload() }',1)
 if 'WEB PROCESS DIED' not in s: raise SystemExit('patch missed')
+s=s.replace('        config.userContentController.add(context.coordinator, name: "azleem")','''        config.userContentController.add(context.coordinator, name: "azleem")
+        // The build server's pretend graphics card crashes on any 3D page, so test without the map.
+        config.userContentController.addUserScript(WKUserScript(source: "HTMLCanvasElement.prototype.getContext=()=>null", injectionTime: .atDocumentStart, forMainFrameOnly: true))''',1)
+if 'getContext' not in s: raise SystemExit('patch missed')
 open(p,'w').write(s)
 p='ios/AzleemMaps/RideGuard.swift'; s=open(p).read()
 s=s.replace('options: [.alert, .sound]','options: [.alert, .sound, .provisional]',1)
