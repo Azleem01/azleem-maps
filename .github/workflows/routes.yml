@@ -1,0 +1,13 @@
+name: Try the weekly route refresh
+on: { push: { branches: [check], paths: [.github/workflows/routes.yml, compare.mjs] } }
+permissions: { contents: read }
+jobs:
+  try:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: node tools/fetch-network.mjs raw
+      - run: cp -r web/data /tmp/before && node tools/pack.mjs raw web/data && node --test && node compare.mjs /tmp/before web/data
