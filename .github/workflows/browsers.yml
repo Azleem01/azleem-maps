@@ -1,5 +1,5 @@
 name: Check the live app
-on: { push: { branches: [check] } }
+on: { push: { branches: [check], paths: [check.mjs, .github/workflows/browsers.yml] } }
 permissions: { contents: write }
 jobs:
   browsers:

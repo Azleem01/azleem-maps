@@ -54,14 +54,11 @@ struct WebScreen: UIViewRepresentable {
         }
 
         // Links to other sites open in Safari.
-        func webView(_ webView: WKWebView, decidePolicyFor action: WKNavigationAction,
-                     decisionHandler: @escaping (WKNavigationActionPolicy) -> Void) {
-            if let url = action.request.url, let host = url.host, host != WebScreen.home.host, action.navigationType == .linkActivated || action.targetFrame == nil {
-                UIApplication.shared.open(url)
-                decisionHandler(.cancel)
-                return
-            }
-            decisionHandler(.allow)
+        func webView(_ webView: WKWebView, decidePolicyFor action: WKNavigationAction) async -> WKNavigationActionPolicy {
+            guard let url = action.request.url, let host = url.host, host != WebScreen.home.host,
+                  action.navigationType == .linkActivated || action.targetFrame == nil else { return .allow }
+            _ = await UIApplication.shared.open(url)
+            return .cancel
         }
 
         func webView(_ webView: WKWebView, didFailProvisionalNavigation navigation: WKNavigation!, withError error: Error) {
