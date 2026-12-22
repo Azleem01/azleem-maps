@@ -174,6 +174,7 @@ h2 { font-size: 20px; line-height: 1.2; font-weight: 700; }
 .leg .paid { width: 26px; margin-left: -13px; background: var(--paid); }
 .leg .paid.first { border-radius: 6px 6px 0 0; top: 0 !important; }
 .leg .paid.end { border-radius: 0 0 6px 6px; }
+.leg .paid.first.end { border-radius: 6px; }
 .leg .ride { width: 8px; margin-left: -4px; background: var(--bus); }
 .leg .ride.night { background: var(--night); }
 .leg .foot-path { width: 0; margin-left: -2px; border-left: 4px dotted var(--ink); }

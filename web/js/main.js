@@ -358,7 +358,7 @@ function routeView() {
     h('h1', {}, S.when.mode === 'arrive' ? `Leave by ${clock(p.leave)}` : `There by ${clock(b.arrive)}`, h('span', { class: 'fare' }, money(b.fare))),
     S.when.mode === 'arrive' && h('p', {}, `That gets you there around ${clock(b.arrive)}, with a few minutes spare.`),
     h('p', {}, there ? (later ? 'Start at ' : 'You’re at ') : `Walk ${mins(g.walk)} min to `, h('b', {}, stopName(g.stop)), there ? '. ' : ', then ', names.length > 1 ? `${there ? 'Get' : 'get'} on any of these.` : `${there ? 'Get' : 'get'} on the ${names[0]}.`, meets),
-    b.fare > FARE.single && h('p', { class: 'small soft' }, `It’s too far for one hour of taps, so this trip needs ${Math.round(b.fare / FARE.single)} fares.`),
+    b.fare > FARE.single && h('p', { class: 'small soft' }, manyFares(b)),
     p.faster && h('p', { class: 'small soft' }, b.fare ? `${money(p.faster.fare)} would get you there at ${clock(p.faster.arrive)}, ${span(p.faster.saves)} sooner.` : `Paying ${money(p.faster.fare)} for a new hour would get you there at ${clock(p.faster.arrive)}.`)));
 
   if (p.stage === 'offline') out.push(h('p', { class: 'note' }, 'No live times are coming through, so these are from the timetable.'));
@@ -380,6 +380,13 @@ function routeView() {
 
   if (S.when.mode === 'now') act.push(h('button', { class: 'big tap', onclick: () => board(b) }, `I’m on the ${b.line.name}`));
   return [out, act];
+}
+
+// Why a trip costs more than one fare, or might.
+function manyFares(b) {
+  if (b.sure < b.fare) return `It could cost just ${money(b.sure)} if the buses line up, but allow for ${money(b.fare)}.`;
+  if (b.fare >= FARE.cap) return 'It’s a long way: three fares, which is the daily cap, so any bus after that is free.';
+  return `It’s too far for one hour of taps, so this trip needs ${Math.round(b.fare / FARE.single)} fares.`;
 }
 
 function busRow(x, sel, live) {
@@ -421,30 +428,26 @@ function nothing(p) {
 function strip(b, g) {
   const rows = [];
   const rides = b.legs.filter((l) => l.kind === 'bus');
-  const end = rides[0].hourEnd || rides[0].start + HOUR;
-  const paidUntil = (a, z) => (end <= a ? 0 : end >= z ? 100 : Math.round(((end - a) / (z - a)) * 100));
-  const seg = (a, z, line, first) => {
-    const share = paidUntil(a, z);
-    return h('div', { class: 'bar' }, share > 0 && h('i', { class: `paid ${first ? 'first' : ''} ${share < 100 ? 'end' : ''}`, style: share < 100 ? `bottom:auto;height:${share}%` : '' }), h('i', { class: line }), h('span', { class: 'dot' }));
+  const bar = (a, z, until, { line, first, last }) => {
+    const share = until <= a ? 0 : until >= z ? 100 : Math.round(((until - a) / (z - a)) * 100);
+    return h('div', { class: 'bar' }, share > 0 && h('i', { class: `paid ${first ? 'first' : ''} ${last || share < 100 ? 'end' : ''}`, style: share < 100 ? `bottom:auto;height:${share}%` : '' }), line && h('i', { class: line }), h('span', { class: 'dot' }));
   };
-  const leg = (time, bar, ...c) => h('div', { class: 'leg' }, h('time', {}, time ? clock(time) : ''), bar, h('div', { class: 'c' }, c));
-  if (b.walk >= 75) rows.push(leg(b.due ? b.legs[0].start - b.walk * 1000 : S.plan.leave, h('div', { class: 'bar' }, h('i', { class: 'foot-path' }), h('span', { class: 'dot' })), h('b', {}, `Walk ${mins(b.walk)} min`), h('p', {}, `to ${stopName(g.stop)}`)));
-  const total = rides.length;
+  const leg = (time, line, ...c) => h('div', { class: 'leg' }, h('time', {}, clock(time)), line, h('div', { class: 'c' }, c));
+  if (b.walk >= 75) rows.push(leg(b.due ? b.legs[0].start - b.walk * 1000 : S.plan.leave, bar(0, 1, 0, { line: 'foot-path' }), h('b', {}, `Walk ${mins(b.walk)} min`), h('p', {}, `to ${stopName(g.stop)}`)));
   let n = 0;
   b.legs.forEach((l, i) => {
-    const after = b.legs[i + 1];
-    if (l.kind === 'bus') {
-      n++;
-      const spare = (l.hourEnd - l.start) / 60_000;
-      const others = l.any.filter((x) => x.id !== l.line.id);
-      rows.push(leg(l.start, seg(l.start, l.end, `ride ${l.line.night ? 'night' : ''}`, n === 1),
-        h('div', { class: 'plates' }, plate(l.line, 's'), n > 1 && others.slice(0, 5).map((x) => plate(x, 's'))),
-        n === 1 ? h('p', {}, `Towards ${b.dest || l.towards}. ${l.stops} stop${l.stops > 1 ? 's' : ''}, ${mins((l.end - l.start) / 1000)} min.`)
-          : h('p', {}, `${others.length ? 'Whichever comes first. ' : ''}${spare > 0 && spare <= 60 ? `Tap in by ${clock(l.hourEnd)} and it’s free, ${Math.round(spare)} min to spare.` : `This one starts a new ${money(FARE.single)} hour.`}`)));
-      rows.push(leg(l.end, after ? h('div', { class: 'bar' }, end > l.end && h('i', { class: `paid ${n === total ? 'end' : ''}`, style: n === total && paidUntil(l.end, after.end) < 100 ? `bottom:auto;height:${paidUntil(l.end, after.end)}%` : '' }), after.kind === 'walk' && h('i', { class: 'foot-path' }), h('span', { class: 'dot' })) : h('div', { class: 'bar' }, h('span', { class: 'dot' })),
-        h('b', {}, `Off at ${l.to.name}`), rings(n === total) && h('p', { class: 'bell' }, icon('bell'), l.stops > 2 ? 'Rings 2 stops before, and here' : 'Rings here'),
-        after?.kind === 'walk' && h('p', {}, after.to ? `Walk ${mins((after.end - after.start) / 1000)} min to ${stopName(after.to)}.` : `Walk ${mins((after.end - after.start) / 1000)} min.`)));
-    }
+    if (l.kind !== 'bus') return;
+    const walk = b.legs[i + 1]?.kind === 'walk' && b.legs[i + 1], next = rides[++n];
+    const others = l.any.filter((x) => x.id !== l.line.id);
+    const spare = Math.floor((l.hourEnd - l.start) / 60_000);
+    const cost = l.pays ? `This one starts a new ${money(FARE.single)} hour.` : l.hourEnd === Infinity ? 'Free, because you’ll have reached the daily cap.' : spare < 3 ? `Tap in by ${clock(l.hourEnd)} and it’s free, but that will be close.` : `Tap in by ${clock(l.hourEnd)} and it’s free, ${spare} min to spare.`;
+    rows.push(leg(l.start, bar(l.start, l.end, l.hourEnd, { line: `ride ${l.line.night ? 'night' : ''}`, first: n === 1 || l.pays }),
+      h('div', { class: 'plates' }, plate(l.line, 's'), n > 1 && others.slice(0, 5).map((x) => plate(x, 's'))),
+      h('p', {}, n === 1 ? `Towards ${b.dest || l.towards}. ${l.stops} stop${l.stops > 1 ? 's' : ''}, ${mins((l.end - l.start) / 1000)} min.` : `${others.length ? 'Whichever comes first. ' : ''}${cost}`)));
+    const until = next ? next.start : walk ? walk.end : l.end + 1;
+    rows.push(leg(l.end, bar(l.end, until, next || walk ? l.hourEnd : 0, { line: walk && 'foot-path', last: !next }),
+      h('b', {}, `Off at ${l.to.name}`), rings(!next) && h('p', { class: 'bell' }, icon('bell'), l.stops > 2 ? 'Rings 2 stops before, and here' : 'Rings here'),
+      walk && h('p', {}, walk.to ? `Walk ${mins((walk.end - walk.start) / 1000)} min to ${stopName(walk.to)}.` : `Walk ${mins((walk.end - walk.start) / 1000)} min.`)));
   });
   rows.push(h('div', { class: 'leg last' }, h('time', {}, clock(b.arrive)), h('div', { class: 'bar' }, h('span', { class: 'dot' })), h('div', { class: 'c' }, h('b', {}, S.to.name), S.to.note && h('p', {}, S.to.note))));
   return h('div', { class: 'strip' }, rows);

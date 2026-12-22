@@ -93,3 +93,15 @@ test('a closed stop is never used', () => {
   assert.equal(plan.fare, 185);
   for (const s of used(plan)) assert.ok(!before.includes(s), net.name(s));
 });
+
+test('the fare shown is never less than TfL would charge', () => {
+  for (const at of ['2027-01-14T18:30:00Z', '2027-01-16T23:40:00Z', '2027-01-14T03:00:00Z']) for (const [a, b] of [['brixton', 'bush'], ['enfield', 'croydon'], ['hackney', 'enfield'], ['croydon', 'stratford']]) {
+    const { plan } = new Planner(net, {}).first(req(a, b, { at: Date.parse(at) }));
+    for (const r of plan.groups[0].rows) {
+      let end = 0, paid = 0;
+      for (const l of r.legs) if (l.kind === 'bus' && l.start >= end) { paid++; end = l.start + 3600_000; }
+      assert.equal(r.sure, Math.min(555, paid * 185));
+      assert.ok(r.sure <= r.fare, `${a} to ${b}: ${r.sure} against ${r.fare}`);
+    }
+  }
+});

@@ -192,6 +192,13 @@ function perHour(pat, line, day, hour) {
   return now;
 }
 
+// Buses per hour passing route position e at a given moment.
+export function often(net, env, e, ms) {
+  const { day, hour } = londonClock(ms);
+  const p = net.pats[net.ePat[e]];
+  return perHour(p, net.lines[p.line], day, hour - env.ride[e] / 3600);
+}
+
 // Buses per hour passing every route position, at four points in the next hour.
 const LOOKS = [300, 1200, 2400, 3600];
 export function conditions(net, ms, factor = 1) {
