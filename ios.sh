@@ -17,15 +17,15 @@ xcrun simctl location "$id" set 51.4626,-0.1145
 xcrun simctl openurl "$id" https://azleem01.github.io/azleem-maps/; sleep 45; shot0() { xcrun simctl io "$id" screenshot "shots/$1.png" > /dev/null 2>&1; }; shot0 safari
 (while sleep 5; do ps -axo pid,rss,time,comm | grep -E 'WebContent|WebKit.GPU|AzleemMaps' | grep -v grep | awk -v t="$(date -u +%T)" '{n=split($4,a,"/"); print t,$1,int($2/1024)"MB",$3,a[n]}'; done > shots/memory.txt) & mem=$!
 (SIMCTL_CHILD_AZLEEM_JS="$(cat flow.js)" xcrun simctl launch --console "$id" $B > app.log 2>&1) &
-seen() { for i in $(seq 1 "$2"); do grep -q "LOG $1" app.log && return 0; sleep 1; done; return 1; }
+seen() { for i in $(seq 1 "$2"); do grep -aqE "LOG [0-9:]+ ($1)" app.log && return 0; sleep 1; done; return 1; }
 shot() { xcrun simctl io "$id" screenshot "shots/ios-$1.png" > /dev/null 2>&1; }
 seen HOME 150; shot home
-seen 'ROUTE\|LOG NOBUS\|LOG FLOW' 60; shot route
-seen 'RIDE\|LOG NOBUS\|LOG FLOW' 60; shot ride
+seen 'ROUTE|NOBUS|FLOW' 60; shot route
+seen 'RIDE|NOBUS|FLOW' 60; shot ride
 if seen STOPS 20; then
   python3 - <<'P' > path.txt
 import re,json
-L=json.loads(re.search(r'LOG STOPS (\[.*\])',open('app.log').read())[1]); print(' '.join(f'{a},{b}' for a,b in L)); import sys; print(len(L)-1,'stops',file=sys.stderr)
+L=json.loads(re.search(r'LOG \S+ STOPS (\[.*\])',open('app.log').read())[1]); print(' '.join(f'{a},{b}' for a,b in L)); import sys; print(len(L)-1,'stops',file=sys.stderr)
 P
   sleep 8; xcrun simctl launch "$id" com.apple.Preferences; echo '## app sent to the background'; sleep 3; shot away
   xcrun simctl location "$id" start --speed=22 --interval=1 $(cat path.txt)

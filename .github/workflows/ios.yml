@@ -1,6 +1,7 @@
 name: Ride the iPhone app
 on: { push: { branches: [check], paths: ['ios/**', ios.sh, flow.js, patch.py, .github/workflows/ios.yml] } }
 permissions: { contents: write }
+concurrency: { group: ride, cancel-in-progress: true }
 jobs:
   ride:
     strategy: { fail-fast: false, matrix: { on: [macos-15-intel, macos-15] } }
