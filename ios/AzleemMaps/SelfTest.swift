@@ -59,6 +59,19 @@ enum SelfTest {
         feed.tracked([("stop9", 5)])
         check(heard == [1, 2], "Tracking: does not ring twice")
 
+        // TfL can drop your stop from its list before it ever reads "due".
+        var late: [Int] = []
+        let gone = RideGuard()
+        gone.onRing = { late.append($0) }
+        gone.update(body)
+        gone.tracked([])
+        check(late.isEmpty, "Tracking: an empty answer at the start is ignored")
+        gone.tracked([("stop8", 20), ("stop9", 95)])
+        gone.tracked([("stop9", 60)])
+        check(late == [1], "Tracking: waits while the last stop is a minute away")
+        gone.tracked([("stop10", 30)])
+        check(late == [1, 2], "Tracking: rings when your stop drops off the list")
+
         // A two-stop hop has no room for an early warning.
         var hop: [Int] = []
         let short = RideGuard()

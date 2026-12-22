@@ -29,6 +29,7 @@ final class RideGuard: NSObject, ObservableObject {
     private var line = ""
     private var vehicle: String?
     private var lastGoodFix = Date.distantPast
+    private var sawGoal = false // TfL has listed your stop on this ride
     private var quiet: AVAudioPlayer?
     private var loud: AVAudioPlayer?
     private var buzz: Timer?
@@ -57,6 +58,7 @@ final class RideGuard: NSObject, ObservableObject {
         next = 1
         rang = body["rang"] as? Int ?? 0
         lastGoodFix = .distantPast
+        sawGoal = false
         update(body)
         if body["test"] as? Bool == true { openAudio(); return }
         riding = true
@@ -87,7 +89,7 @@ final class RideGuard: NSObject, ObservableObject {
             return Stop(name: s["name"] as? String ?? "", id: i < ids.count ? ids[i] : "", place: CLLocation(latitude: lat, longitude: lon))
         }
         if !list.isEmpty {
-            if list.count != stops.count || list.last?.name != stops.last?.name { next = 1; if !stops.isEmpty { rang = 0 } }
+            if list.count != stops.count || list.last?.name != stops.last?.name { next = 1; sawGoal = false; if !stops.isEmpty { rang = 0 } }
             stops = list
         }
     }
@@ -149,22 +151,30 @@ final class RideGuard: NSObject, ObservableObject {
     private func askTfL() {
         guard riding, rang < 2, Date().timeIntervalSince(lastGoodFix) > 20, let vehicle, !vehicle.isEmpty,
               let url = URL(string: "https://api.tfl.gov.uk/Vehicle/\(vehicle)/Arrivals") else { return }
-        URLSession.shared.dataTask(with: url) { [weak self] data, _, _ in
-            guard let data, let list = try? JSONSerialization.jsonObject(with: data) as? [[String: Any]] else { return }
+        let ask = URLRequest(url: url, cachePolicy: .reloadIgnoringLocalCacheData, timeoutInterval: 15)
+        URLSession.shared.dataTask(with: ask) { [weak self] data, reply, _ in
+            guard let data, (reply as? HTTPURLResponse)?.statusCode == 200,
+                  let list = try? JSONSerialization.jsonObject(with: data) as? [[String: Any]] else { return }
+            // Answers can be 40 seconds old, and so is the countdown in them. The
+            // arrival time itself stays right.
+            let clock = ISO8601DateFormatter()
             let calls = list.compactMap { p -> (String, Double)? in
-                guard let id = p["naptanId"] as? String, let secs = p["timeToStation"] as? Double else { return nil }
-                return (id, secs)
-            }.sorted { $0.1 < $1.1 }
+                guard let id = p["naptanId"] as? String, let at = p["expectedArrival"] as? String, let due = clock.date(from: at) else { return nil }
+                return (id, due.timeIntervalSinceNow)
+            }.filter { $0.1 > -10 }.sorted { $0.1 < $1.1 }
             DispatchQueue.main.async { self?.tracked(calls) }
         }.resume()
     }
 
     func tracked(_ calls: [(String, Double)]) {
-        guard !calls.isEmpty, let goal = stops.last else { return }
+        guard let goal = stops.last else { return }
         for (id, _) in calls {
             if let i = stops.indices.first(where: { $0 >= max(1, next) && stops[$0].id == id }) { next = max(next, i); break }
         }
-        check(metres: nil, seconds: calls.first { $0.0 == goal.id }?.1)
+        let due = calls.first { $0.0 == goal.id }?.1
+        // Your stop was next and has dropped off TfL's list: the bus is there.
+        if due != nil { sawGoal = true } else if sawGoal, next >= stops.count - 1 { ring(2); return }
+        check(metres: nil, seconds: due)
     }
 
     // MARK: Ringing
