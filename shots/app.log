@@ -1,0 +1,151 @@
+LOG 21:42:25 page loaded
+LOG 21:42:26 size 402 874 safe top 0px webgl2 false
+LOG 21:42:29 page loaded
+LOG 21:42:30 size 402 874 safe top 62px webgl2 false
+LOG 21:42:30 net own 200 657B 327ms
+LOG 21:42:31 net tiles 200 19254B 984ms
+LOG 21:42:31 net postcodes 200 1875B 1268ms
+LOG 21:42:31 net osrm 200 635B 1364ms
+LOG 21:42:32 net photon 200 349B 2042ms
+LOG 21:42:33 net tfl 200 11312B 2732ms
+LOG 21:42:46 HOME Where to? | Westfield | Kennington Park | 20 min | £1.85 | Nothing spent on buses today. I just tapped in | 
+LOG 21:43:09 ROUTE Westfield | from here, leaving now | There by 21:59 | £1.85 | Walk 5 min to Loughborough Road, stop RB, then get on any of these. | Bus | Due | There by | 133 | 6 min | all the way to Kennington Road | 21:59 | 159 | 8 min | all the way to Kennington Park Post Office | 22:04 | 3 | 13 min | all the way to Kennington Park Post Office | 22:06 | 133 | 17 min | all the way to Kennington Road | 22:10 | 415 | 20 min | all the way to Kennington Road | 22:12 | 159 | 22 min | all the way to Kennington Park Post Office | 22:15 | 3 | 24 min | all the way to Kennington Park Post Office | 22:17 | 133: KING WILLIAM STREET, City of London: Route 133 is on diversion towards Streatham only until 19:00 on 1 Feb
+LOG 21:43:24 RIDE 133 | Wrong bus? | Off at Kennington Road | 5 stops to go, about 21:56 | Next stop: Groveway | Free buses until 22:43, 60 min left to tap in | 
+LOG 21:43:24 STOPS [[51.46958,-0.11261],[51.47288,-0.11288],[51.47474,-0.11305],[51.47731,-0.11244],[51.48064,-0.11106],[51.48505,-0.10948]]
+LOG 21:43:24 worker ["activated",["app-43bff06f6316"]]
+LOG 21:43:29 state visible to go 5 rang 0 alarm false
+LOG 21:43:34 state visible to go 5 rang 0 alarm false
+LOG 21:43:39 state visible to go 5 rang 0 alarm false
+LOG 21:43:44 state visible to go 5 rang 0 alarm false
+TRACK 21:43:48 stops to go 5 due in 778 app inactive
+LOG 21:43:49 state visible to go 5 rang 0 alarm false
+LOG 21:43:54 state visible to go 5 rang 0 alarm false
+LOG 21:43:59 state visible to go 5 rang 0 alarm false
+LOG 21:44:04 state visible to go 5 rang 0 alarm false
+TRACK 21:44:10 stops to go 5 due in 756 app background
+LOG 21:44:16 state hidden to go 5 rang 0 alarm false
+LOG 21:44:24 state hidden to go 5 rang 0 alarm false
+LOG 21:44:29 state hidden to go 5 rang 0 alarm false
+TRACK 21:44:35 stops to go 5 due in 731 app background
+LOG 21:44:35 state hidden to go 5 rang 0 alarm false
+LOG 21:44:48 state hidden to go 5 rang 0 alarm false
+LOG 21:44:53 state hidden to go 5 rang 0 alarm false
+LOG 21:44:59 state hidden to go 5 rang 0 alarm false
+TRACK 21:45:00 stops to go 5 due in 706 app background
+LOG 21:45:05 state hidden to go 5 rang 0 alarm false
+LOG 21:45:11 state hidden to go 5 rang 0 alarm false
+LOG 21:45:17 state hidden to go 5 rang 0 alarm false
+TRACK 21:45:25 stops to go 5 due in 681 app background
+LOG 21:45:29 state hidden to go 5 rang 0 alarm false
+LOG 21:45:35 state hidden to go 5 rang 0 alarm false
+LOG 21:45:40 state hidden to go 5 rang 0 alarm false
+LOG 21:45:46 state hidden to go 5 rang 0 alarm false
+TRACK 21:45:50 stops to go 5 due in 656 app background
+LOG 21:45:52 state hidden to go 5 rang 0 alarm false
+LOG 21:45:58 state hidden to go 5 rang 0 alarm false
+LOG 21:46:04 state hidden to go 5 rang 0 alarm false
+LOG 21:46:10 state hidden to go 5 rang 0 alarm false
+TRACK 21:46:15 stops to go 5 due in 631 app background
+LOG 21:46:16 state hidden to go 5 rang 0 alarm false
+LOG 21:46:22 state hidden to go 5 rang 0 alarm false
+LOG 21:46:28 state hidden to go 5 rang 0 alarm false
+LOG 21:46:34 state hidden to go 5 rang 0 alarm false
+TRACK 21:46:40 stops to go 5 due in 606 app background
+LOG 21:46:41 state hidden to go 5 rang 0 alarm false
+LOG 21:46:47 state hidden to go 5 rang 0 alarm false
+LOG 21:46:53 state hidden to go 5 rang 0 alarm false
+LOG 21:46:59 state hidden to go 5 rang 0 alarm false
+TRACK 21:47:05 stops to go 5 due in 581 app background
+LOG 21:47:05 state hidden to go 5 rang 0 alarm false
+LOG 21:47:11 state hidden to go 5 rang 0 alarm false
+LOG 21:47:18 state hidden to go 5 rang 0 alarm false
+LOG 21:47:23 state hidden to go 5 rang 0 alarm false
+LOG 21:47:29 state hidden to go 5 rang 0 alarm false
+TRACK 21:47:30 stops to go 5 due in 556 app background
+LOG 21:47:36 state hidden to go 5 rang 0 alarm false
+LOG 21:47:41 state hidden to go 5 rang 0 alarm false
+LOG 21:47:47 state hidden to go 5 rang 0 alarm false
+LOG 21:47:53 state hidden to go 5 rang 0 alarm false
+TRACK 21:47:55 stops to go 5 due in 531 app background
+LOG 21:48:00 state hidden to go 5 rang 0 alarm false
+LOG 21:48:05 state hidden to go 5 rang 0 alarm false
+LOG 21:48:11 state hidden to go 5 rang 0 alarm false
+LOG 21:48:17 state hidden to go 5 rang 0 alarm false
+TRACK 21:48:20 stops to go 5 due in 506 app background
+LOG 21:48:23 state hidden to go 5 rang 0 alarm false
+LOG 21:48:29 state hidden to go 5 rang 0 alarm false
+LOG 21:48:35 state hidden to go 5 rang 0 alarm false
+LOG 21:48:41 state hidden to go 5 rang 0 alarm false
+TRACK 21:48:45 stops to go 5 due in 481 app background
+LOG 21:48:47 state hidden to go 5 rang 0 alarm false
+LOG 21:48:53 state hidden to go 5 rang 0 alarm false
+LOG 21:48:59 state hidden to go 5 rang 0 alarm false
+LOG 21:49:05 state hidden to go 5 rang 0 alarm false
+TRACK 21:49:10 stops to go 5 due in 456 app background
+LOG 21:49:11 state hidden to go 5 rang 0 alarm false
+LOG 21:49:17 state hidden to go 5 rang 0 alarm false
+LOG 21:49:23 state hidden to go 5 rang 0 alarm false
+LOG 21:49:29 state hidden to go 5 rang 0 alarm false
+TRACK 21:49:35 stops to go 5 due in 358 app background
+LOG 21:49:35 state hidden to go 5 rang 0 alarm false
+LOG 21:49:41 state hidden to go 5 rang 0 alarm false
+LOG 21:49:47 state hidden to go 5 rang 0 alarm false
+LOG 21:49:53 state hidden to go 5 rang 0 alarm false
+LOG 21:49:59 state hidden to go 5 rang 0 alarm false
+TRACK 21:50:00 stops to go 4 due in 333 app background
+LOG 21:50:06 state hidden to go 5 rang 0 alarm false
+LOG 21:50:12 state hidden to go 5 rang 0 alarm false
+LOG 21:50:17 state hidden to go 5 rang 0 alarm false
+LOG 21:50:23 state hidden to go 5 rang 0 alarm false
+TRACK 21:50:25 stops to go 4 due in 308 app background
+LOG 21:50:29 state hidden to go 5 rang 0 alarm false
+LOG 21:50:35 state hidden to go 5 rang 0 alarm false
+LOG 21:50:41 state hidden to go 3 rang 0 alarm false
+LOG 21:50:47 state hidden to go 3 rang 0 alarm false
+TRACK 21:50:50 stops to go 3 due in 237 app background
+LOG 21:50:53 state hidden to go 3 rang 0 alarm false
+LOG 21:50:59 state hidden to go 3 rang 0 alarm false
+LOG 21:51:05 state hidden to go 3 rang 0 alarm false
+LOG 21:51:11 state hidden to go 3 rang 0 alarm false
+TRACK 21:51:15 stops to go 2 due in 212 app background
+RING 1 21:51:15 stops to go 2 playing true app background volume 0.6
+LOG 21:51:17 state hidden to go 3 rang 1 alarm true
+LOG 21:51:23 state hidden to go 3 rang 1 alarm true
+LOG 21:51:29 state hidden to go 3 rang 1 alarm true
+LOG 21:51:35 state hidden to go 3 rang 1 alarm true
+TRACK 21:51:40 stops to go 2 due in 187 app background
+LOG 21:51:41 state hidden to go 3 rang 1 alarm true
+LOG 21:51:47 state hidden to go 3 rang 1 alarm true
+LOG 21:51:53 state hidden to go 3 rang 1 alarm true
+LOG 21:51:59 state hidden to go 2 rang 1 alarm true
+TRACK 21:52:05 stops to go 1 due in 121 app background
+LOG 21:52:05 state hidden to go 2 rang 1 alarm true
+LOG 21:52:11 state hidden to go 2 rang 1 alarm true
+LOG 21:52:17 state hidden to go 2 rang 1 alarm true
+LOG 21:52:23 state hidden to go 2 rang 1 alarm false
+LOG 21:52:29 state hidden to go 2 rang 1 alarm false
+TRACK 21:52:30 stops to go 1 due in 96 app background
+LOG 21:52:35 state hidden to go 2 rang 1 alarm false
+LOG 21:52:41 state hidden to go 2 rang 1 alarm false
+LOG 21:52:47 state hidden to go 2 rang 1 alarm false
+LOG 21:52:53 state hidden to go 2 rang 1 alarm false
+TRACK 21:52:55 stops to go 1 due in 71 app background
+LOG 21:52:59 state hidden to go 2 rang 1 alarm false
+LOG 21:53:06 state hidden to go 2 rang 1 alarm false
+LOG 21:53:11 state hidden to go 2 rang 1 alarm false
+LOG 21:53:17 state hidden to go 1 rang 1 alarm false
+TRACK 21:53:20 stops to go 1 due in 81 app background
+LOG 21:53:23 state hidden to go 1 rang 1 alarm false
+LOG 21:53:29 state hidden to go 1 rang 1 alarm false
+LOG 21:53:35 state hidden to go 1 rang 1 alarm false
+LOG 21:53:41 state hidden to go 1 rang 1 alarm false
+TRACK 21:53:45 stops to go 1 due in 56 app background
+LOG 21:53:47 state hidden to go 1 rang 1 alarm false
+LOG 21:53:53 state hidden to go 1 rang 1 alarm false
+LOG 21:53:59 state hidden to go 1 rang 1 alarm false
+LOG 21:54:05 state hidden to go 1 rang 1 alarm false
+TRACK 21:54:10 stops to go 1 due in 31 app background
+RING 2 21:54:10 stops to go 1 playing true app background volume 0.6
+LOG 21:54:11 state hidden to go 1 rang 2 alarm true
+LOG 21:54:18 state hidden to go 1 rang 2 alarm true
+LOG 21:54:23 state visible to go 1 rang 2 alarm true
