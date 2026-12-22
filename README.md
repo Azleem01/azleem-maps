@@ -9,10 +9,10 @@ Stand at a stop and it lists every bus coming that would get you there, not just
 ## What it does
 
 - **Any useful bus.** At Clapham Common, the 155 and the 88 both get you to Camden. The app says so, and says when to let one go because a quicker bus is right behind.
-- **One fare.** A Hopper fare covers every bus you tap onto within an hour of the first tap. The app plans changes so every tap falls inside that hour, with three minutes held back for bad luck. If you have an hour running, it finds free trips first. After £5.55 in a day it knows the rest are free.
+- **One fare.** A Hopper fare covers every bus you tap onto within an hour of the first tap. The app plans changes so every tap falls inside that hour, with three minutes held back for bad luck. A trip too far for one hour gets the fewest fares that will do it, and says so. If you have an hour running, it finds free trips first. After £5.55 in a day it knows the rest are free.
 - **Your legs count.** It walks you up to 30 minutes at a stretch if that saves a fare, and if the whole trip is a walk, it says to walk.
 - **The alarm.** Two stops before you get off, and again as you arrive.
-- **Any place, any time.** Every TfL bus route, day and night. Leave now, leave later, or arrive by.
+- **Any place, any time.** Every TfL bus route, day and night. Leave now, leave later, or arrive by. Stops that TfL has closed are left out.
 
 In the app, red means a bus worth getting on. Yellow means the hour you have paid for.
 
@@ -35,9 +35,12 @@ There is no server. The phone does the work.
 
 iPhones don't let web apps ring reliably once the screen locks. `ios/` is a small native app around the same web app that does. It keeps location and an audio channel open during a ride, so the alarm works locked, on silent, and over your music.
 
-1. Open `ios/AzleemMaps.xcodeproj` in Xcode.
-2. Select the AzleemMaps target, then Signing & Capabilities, and choose your Apple ID as the team.
-3. Plug in the iPhone, pick it at the top of the window, and press Run.
+1. Install Xcode from the Mac App Store and open it.
+2. Choose *Clone Git Repository*, paste `https://github.com/Azleem01/azleem-maps`, then open `ios/AzleemMaps.xcodeproj`.
+3. Click AzleemMaps at the top of the left column, then *Signing & Capabilities*, and pick your Apple ID under Team.
+4. Plug in the iPhone. On it, turn on *Settings > Privacy & Security > Developer Mode* and let it restart.
+5. Pick your iPhone at the top of the Xcode window and press Run.
+6. The first time, the iPhone won't open it until you trust it: *Settings > General > VPN & Device Management*, tap your Apple ID, then Trust.
 
 With a free Apple ID the app stops opening after 7 days. Press Run again to renew it.
 
