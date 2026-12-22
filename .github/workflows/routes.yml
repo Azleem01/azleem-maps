@@ -1,0 +1,24 @@
+# TfL changes bus routes most weeks. This fetches them all every Sunday night.
+# Add a free TfL key as a repository secret called TFL_KEY to make it quicker.
+name: Refresh bus routes
+on:
+  schedule: [{ cron: '20 2 * * 1' }]
+  workflow_dispatch:
+permissions: { contents: write }
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      # Holiday timetables would pass for normal ones, so sit Christmas out.
+      - id: week
+        run: case $(date +%m%d) in 122[1-9]|123?|010[1-4]) echo 'Christmas timetables this week' ;; *) echo 'normal=yes' >> "$GITHUB_OUTPUT" ;; esac
+      - if: steps.week.outputs.normal || github.event_name == 'workflow_dispatch'
+        run: node tools/fetch-network.mjs raw && node tools/pack.mjs raw web/data && node --test
+        env: { TFL_KEY: '${{ secrets.TFL_KEY }}' }
+      - run: |
+          git config user.name 'bus routes' && git config user.email 'actions@users.noreply.github.com'
+          git add web/data && (git diff --cached --quiet || (git commit -m 'Bus routes from TfL' && git push))

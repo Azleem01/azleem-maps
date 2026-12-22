@@ -1,0 +1,17 @@
+{
+  "name": "Azleem Maps",
+  "short_name": "Azleem Maps",
+  "description": "Which London bus to get on, where to stand, and how to keep every trip to one fare.",
+  "id": "azleem-maps",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#eef0ef",
+  "theme_color": "#eef0ef",
+  "categories": ["navigation", "travel"],
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

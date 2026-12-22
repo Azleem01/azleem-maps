@@ -1,0 +1,25 @@
+# Builds the iPhone app and rides a pretend 453 to check when the alarm rings.
+name: iPhone app
+on:
+  push:
+    branches: [main]
+    paths: ['ios/**', '.github/workflows/ios.yml']
+  workflow_dispatch:
+permissions: { contents: read }
+jobs:
+  build:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build
+        run: |
+          xcodebuild -version
+          xcodebuild -project ios/AzleemMaps.xcodeproj -scheme AzleemMaps -configuration Debug \
+            -destination 'generic/platform=iOS Simulator' -derivedDataPath build CODE_SIGNING_ALLOWED=NO build | tail -40
+      - name: Check the alarm
+        run: |
+          id=$(xcrun simctl list devices available -j | python3 -c "import json,sys; d=json.load(sys.stdin)['devices']; print([x['udid'] for k in sorted(d) if 'iOS' in k for x in d[k] if x['name'].startswith('iPhone')][-1])")
+          xcrun simctl boot "$id" && xcrun simctl bootstatus "$id"
+          xcrun simctl install "$id" build/Build/Products/Debug-iphonesimulator/AzleemMaps.app
+          xcrun simctl launch --console "$id" com.azleem01.maps -selftest | tee result.txt
+          grep -q 'SELFTEST OK' result.txt
