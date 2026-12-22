@@ -18,6 +18,26 @@ export class Planner {
     this.boards = new Map(); // live arrivals by stop number
     this.runs = new Map(); // live progress by vehicle
     this.traffic = 1;
+    this.closures = []; // stops TfL has closed, and from when to when
+  }
+
+  setClosures(list) {
+    const mine = list.map((c) => ({ ...c, s: this.net.index.get(c.stop) })).filter((c) => c.s !== undefined);
+    if (JSON.stringify(mine) === JSON.stringify(this.closures)) return;
+    this.closures = mine;
+    this.cache.clear();
+  }
+  closedAt(ms) { return this.closures.filter((c) => c.from < ms + 1800_000 && c.to > ms); }
+
+  // Closed stops near the start that these buses would normally call at.
+  closedNear(req, groups) {
+    const lines = new Set(groups.flatMap((g) => g.rows.map((r) => this.net.pats[this.net.ePat[r.e]].line)));
+    const out = new Map();
+    for (const c of this.closedAt(req.at)) {
+      if (E.metres(req.from.lat, req.from.lon, this.net.lat[c.s], this.net.lon[c.s]) > 350) continue;
+      if ([...this.linesAt(c.s)].some((l) => lines.has(l))) out.set(c.s, { ...this.stopInfo(c.s), until: Math.max(c.to, out.get(c.s)?.until || 0) });
+    }
+    return [...out.values()].slice(0, 2);
   }
 
   // ---- solving a destination -----------------------------------------------
@@ -39,6 +59,8 @@ export class Planner {
     if (!sol) {
       if (this.cache.size > 7) this.cache.delete(this.cache.keys().next().value);
       const env = E.conditions(this.net, at, this.traffic);
+      env.shut = new Uint8Array(this.net.N);
+      for (const c of this.closedAt(at)) env.shut[c.s] = 1;
       sol = { env, layers: [E.solve(this.net, env, this.egress(to, maxWalk, to.streets))] };
       this.cache.set(key, sol);
     }
@@ -46,6 +68,7 @@ export class Planner {
     while (sol.layers.length < layer) {
       const egress = sol.layers[0].egress;
       const later = E.conditions(this.net, at + 50 * 60_000, this.traffic);
+      later.shut = sol.env.shut;
       const prev = sol.layers.length === 1 ? E.solve(this.net, later, egress) : sol.layers[1];
       const next = E.solve(this.net, sol.env, egress, E.restarts(this.net, prev));
       next.prev = prev;
@@ -67,7 +90,7 @@ export class Planner {
       const sol = this.solution(to, at, maxWalk, layer);
       for (const [s] of near) {
         const walk = this.walkTo(from, s);
-        if (walk > maxWalk) continue;
+        if (walk > maxWalk || sol.env.shut[s]) continue;
         for (let i = net.sOff[s]; i < net.sOff[s + 1]; i++) {
           const e = net.sEnt[i];
           const f = sol.env.freq[0][e];
@@ -128,7 +151,9 @@ export class Planner {
       const more = this.watch(options.filter((o) => o.fresh).map((o) => ({ ...o, fresh: false })), 3);
       return [...new Set([...free, ...more])];
     }
-    for (const o of options) {
+    // The nearer of two stops wins unless walking on clearly helps.
+    const order = options.map((o) => [o, o.total + o.walk * 0.45]).sort((a, b) => a[1] - b[1]);
+    for (const [o] of order) {
       if (o.fare > best.fare || o.total > best.total + 1500) continue;
       const line = this.net.pats[this.net.ePat[o.e]].line;
       if (seen.has(line) && !stops.includes(o.s)) continue;

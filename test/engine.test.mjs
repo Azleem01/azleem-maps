@@ -83,3 +83,13 @@ test('a bus turning short is not trusted past its last stop', () => {
   P.runs.set('SHORT', { at: now, list: [1, 2, 3, 4].map((i) => ({ stop: net.ids[net.pStop[e + i]], due: now + i * 90_000, line: '453', dir: 0 })) });
   assert.equal(P.rideOf(e, now, 'SHORT').last, e + 4);
 });
+
+test('a closed stop is never used', () => {
+  const P = new Planner(net, {}), r = req('brixton', 'bush');
+  const used = (plan) => plan.groups.flatMap((g) => g.rows.flatMap((x) => x.legs.flatMap((l) => (l.kind === 'bus' ? [net.pStop[l.e], net.pStop[l.off]] : []))));
+  const before = [...new Set(used(P.first(r).plan))].slice(0, 4);
+  P.setClosures(before.map((s) => ({ stop: net.ids[s], from: 0, to: Infinity })));
+  const { plan } = P.first(r);
+  assert.equal(plan.fare, 185);
+  for (const s of used(plan)) assert.ok(!before.includes(s), net.name(s));
+});
